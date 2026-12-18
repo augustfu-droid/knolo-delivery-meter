@@ -16,11 +16,11 @@
   },
   "isolation": "Fresh temp HOME per build; real ~/.knolo and ~/.grok are never touched.",
   "pin": {
-    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-    "sourceDigest": "8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19",
-    "bytes": 28039,
-    "chunks": 24
+    "sha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+    "sourceDigest": "937ed1946872d084b483eff334844863e1ad029729d3539224bda80b116fbc99",
+    "bytes": 30403,
+    "chunks": 25
   },
   "boxVerify": {
     "ok": true,
@@ -28,8 +28,7 @@
     "scopes": [
       {
         "id": "skills",
-        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-        "builtAt": "2026-12-18T07:24:44.424Z",
+        "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
         "pinMatches": true,
         "stale": false
       }
@@ -39,8 +38,8 @@
     "verified": true,
     "format": "v5-knowledge-image",
     "version": 5,
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-    "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c"
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+    "commitDigest": "sha256-89a52d3670a726dbdb56b3435fbd16a4b3463ed55faf867593b4feca1e32d0a9"
   },
   "exportReport": {
     "ok": true,
@@ -50,10 +49,10 @@
     "images": [
       {
         "scope": "skills",
-        "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-        "bytes": 28039,
-        "chunks": 24,
+        "sha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+        "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+        "bytes": 30403,
+        "chunks": 25,
         "path": "evidence/skills.v5"
       }
     ],
@@ -63,15 +62,13 @@
     "isolatedHomes": 2,
     "imageBytesIdentical": true,
     "exportReportsIdentical": true,
-    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-    "builtAtA": "2026-12-18T07:24:44.424Z",
-    "builtAtB": "2026-12-18T07:24:45.001Z"
+    "sha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078"
   },
   "comparedWithCommitted": {
     "hadCommitted": true,
     "matches": true,
-    "committedBuiltAt": "2026-12-18T07:19:30.688Z"
+    "committedBuiltAt": "2026-12-18T07:39:28.285Z"
   },
-  "note": "builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept so evidence/ stays byte-stable."
+  "note": "builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept; the only time builtAt changes is a deliberate --refreeze after an intended skill change."
 }

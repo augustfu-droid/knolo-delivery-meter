@@ -2,8 +2,8 @@
   "version": "knolo-receipt-bundle-v1",
   "type": "openclaw-knolo-query-v1",
   "pack": {
-    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+    "byteSha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078"
   },
   "principal": "box:reader",
   "policy": {
@@ -29,18 +29,18 @@
   },
   "receipt": {
     "version": "openclaw-knolo-query-v1",
-    "receiptId": "qr_bb321bc97ae44e1b95715e9f",
-    "createdAt": "2026-12-18T07:19:57.767Z",
+    "receiptId": "qr_b9b0cd131ada44728af11d75",
+    "createdAt": "2026-12-18T07:42:31.365Z",
     "imageId": "skills",
-    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-    "query": "PCM WAV channels sample rate bit depth",
+    "byteSha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+    "query": "PCM channels mono stereo bit depth",
     "match": "all",
-    "hitCount": 1,
-    "durationMs": 7,
+    "hitCount": 2,
+    "durationMs": 8,
     "queryResult": {
       "version": 1,
-      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
       "plan": {
         "version": 1,
         "source": "knowledge-image-v5",
@@ -56,19 +56,15 @@
               "phrase": false
             },
             {
-              "text": "wav",
-              "phrase": false
-            },
-            {
               "text": "channels",
               "phrase": false
             },
             {
-              "text": "sample",
+              "text": "mono",
               "phrase": false
             },
             {
-              "text": "rate",
+              "text": "stereo",
               "phrase": false
             },
             {
@@ -83,33 +79,46 @@
           "rank": "relevance"
         }
       },
-      "planRoot": "sha256-afb7c3f7d5d793e7905c9360b04f02d08913c03771823b5b44fcc6eab50802a1",
+      "planRoot": "sha256-c34da5865d661465eb5fe9f5e8f89084ee956fbe13696d6a7d8eed831c607d71",
       "hits": [
+        {
+          "objectId": "sha256-a2ca924579bdb2102a8c237524cd1816d2fca80821cd248fd1757a73c3a12cdc",
+          "kind": "chunk"
+        },
         {
           "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
           "kind": "chunk"
         }
       ],
-      "resultRoot": "sha256-c93804a56b6671559dfdf7aa23d37f3d8086b456d5192017a332d9b3263bcb33"
+      "resultRoot": "sha256-a5bf0b501031bb51374c4280e559b7340a1b40d8942bb5d699ee2bbd15c799f4"
     },
     "authorization": {
       "version": 1,
-      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
       "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
-      "planRoot": "sha256-afb7c3f7d5d793e7905c9360b04f02d08913c03771823b5b44fcc6eab50802a1",
+      "planRoot": "sha256-c34da5865d661465eb5fe9f5e8f89084ee956fbe13696d6a7d8eed831c607d71",
       "principal": "box:reader",
       "action": "query",
       "decision": "allow",
       "allowedHits": [
+        {
+          "objectId": "sha256-a2ca924579bdb2102a8c237524cd1816d2fca80821cd248fd1757a73c3a12cdc",
+          "kind": "chunk"
+        },
         {
           "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
           "kind": "chunk"
         }
       ],
       "deniedHits": [],
-      "authorizationRoot": "sha256-185fc74cf1b39ee3590442951aa3f7e0c2158ef5143f0f8d7632672d295ec079"
+      "authorizationRoot": "sha256-40073f09cedf03a3b12ffc120a20b4ce4b543cbdec2e912fef400a18e3f42cda"
     },
     "returned": [
+      {
+        "objectId": "sha256-a2ca924579bdb2102a8c237524cd1816d2fca80821cd248fd1757a73c3a12cdc",
+        "start": 0,
+        "end": 767
+      },
       {
         "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
         "start": 0,

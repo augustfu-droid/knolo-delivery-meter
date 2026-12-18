@@ -5,12 +5,21 @@
   "oracleTool": {
     "name": "ffmpeg",
     "filter": "ebur128=peak=true",
-    "note": "Reference values are recorded by scripts/oracle.mjs in the committed manifest. Tests never require ffmpeg; `npm run oracle` re-runs it when available."
+    "version": "9.0.1",
+    "note": "Integrated loudness reference and, where comparable, true-peak reference. Recorded by scripts/oracle.mjs; not needed for tests."
+  },
+  "exactReferenceTool": {
+    "name": "numpy zero-extended band-limited 8x FFT",
+    "script": "scripts/exact-reference.py",
+    "oversampling": 8,
+    "boundary": "zero-extension",
+    "note": "Primary true-peak oracle. Independent float64 numpy FFT implementation; recorded in exact.truePeakDbtp by scripts/exact-reference.py --write."
   },
   "tolerances": {
     "integratedLufs": 0.25,
-    "truePeakDbtp": 0.5,
-    "note": "Maximum allowed absolute difference between this meter and the recorded ffmpeg ebur128 reference for the fixture suite."
+    "truePeakExactDbtp": 0.05,
+    "truePeakFfmpegComparableDbtp": 0.5,
+    "note": "Live meter vs committed references. Exact 8x FFT is the primary true-peak reference for every measurable fixture; ffmpeg true-peak is compared only where ffmpegTruePeakComparable is true. Loudness is compared with ffmpeg everywhere."
   },
   "targets": {
     "ebu": {
@@ -63,17 +72,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -16.133,
-        "truePeakDbtp": -16.007,
+        "truePeakDbtp": -16.006,
         "samplePeakDbfs": -16.007,
         "naiveUngatedRmsLufs": -19.707,
         "blockCount": 97,
         "blocksAboveAbsoluteGate": 97,
         "blocksAboveRelativeGate": 50
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -16.006,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -16.1,
-        "truePeakDbtp": -16,
-        "loudnessRangeLu": 7.8
+        "ffmpegTruePeakDbtp": -16,
+        "loudnessRangeLu": 7.8,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -103,17 +121,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -15.703,
-        "truePeakDbtp": -0.817,
+        "truePeakDbtp": -0.823,
         "samplePeakDbfs": -3.926,
         "naiveUngatedRmsLufs": -16.564,
         "blockCount": 97,
         "blocksAboveAbsoluteGate": 97,
         "blocksAboveRelativeGate": 97
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -0.823,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -15.7,
-        "truePeakDbtp": -0.8,
-        "loudnessRangeLu": 0.9
+        "ffmpegTruePeakDbtp": -0.8,
+        "loudnessRangeLu": 0.9,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -139,17 +166,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -9.024,
-        "truePeakDbtp": -6.021,
+        "truePeakDbtp": -6.019,
         "samplePeakDbfs": -6.021,
         "naiveUngatedRmsLufs": -9.722,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -6.019,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -9,
-        "truePeakDbtp": -6,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -6,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -175,17 +211,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -6.014,
-        "truePeakDbtp": -6.021,
+        "truePeakDbtp": -6.019,
         "samplePeakDbfs": -6.021,
         "naiveUngatedRmsLufs": -6.712,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -6.019,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -6,
-        "truePeakDbtp": -6,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -6,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -211,17 +256,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -23.001,
-        "truePeakDbtp": -23.007,
+        "truePeakDbtp": -23.005,
         "samplePeakDbfs": -23.007,
         "naiveUngatedRmsLufs": -23.698,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -23.005,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -23,
-        "truePeakDbtp": -23,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -23,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -247,17 +301,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -24,
-        "truePeakDbtp": -24.006,
+        "truePeakDbtp": -24.005,
         "samplePeakDbfs": -24.006,
         "naiveUngatedRmsLufs": -24.698,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -24.005,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -24,
-        "truePeakDbtp": -24,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -24,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -283,17 +346,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -23,
-        "truePeakDbtp": -23.007,
+        "truePeakDbtp": -23.005,
         "samplePeakDbfs": -23.007,
         "naiveUngatedRmsLufs": -23.698,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -23.005,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -23,
-        "truePeakDbtp": -23,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -23,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -319,17 +391,26 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -22.997,
-        "truePeakDbtp": -23.006,
+        "truePeakDbtp": -23.004,
         "samplePeakDbfs": -23.007,
         "naiveUngatedRmsLufs": -23.698,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -23.004,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -23,
-        "truePeakDbtp": -23,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -23,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
       }
     },
     {
@@ -355,17 +436,169 @@
       "measurable": true,
       "meter": {
         "integratedLufs": -23.451,
-        "truePeakDbtp": -23.457,
+        "truePeakDbtp": -23.455,
         "samplePeakDbfs": -23.457,
         "naiveUngatedRmsLufs": -24.148,
         "blockCount": 37,
         "blocksAboveAbsoluteGate": 37,
         "blocksAboveRelativeGate": 37
       },
+      "ffmpegTruePeakComparable": true,
+      "exact": {
+        "truePeakDbtp": -23.455,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
       "oracle": {
         "integratedLufs": -23.5,
-        "truePeakDbtp": -23.5,
-        "loudnessRangeLu": 0
+        "ffmpegTruePeakDbtp": -23.5,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": true
+      }
+    },
+    {
+      "id": "wideband-noise",
+      "file": "fixtures/wideband-noise.wav",
+      "bytes": 1764044,
+      "sha256": "002798b5509c466f03134fba0765d5adf8d917e88fd0d8904a7d09b52818e294",
+      "description": "10 s 44.1 kHz stereo wideband uniform noise, +/-0.05 FS, LCG seed 999. EXACT 8x zero-extended FFT reference is about -19.67 dBTP; the old 49-tap 4x windowed-sinc read -20.39 (0.72 dB under) because its passband drooped near Nyquist. ffmpeg ebur128 reads about -20.9 on this content, so its true-peak value is recorded but not used as the TP oracle.",
+      "formula": "s0=999; s=(s*1664525+1013904223)>>>0; u=s/4294967296; L[i]=(u*2-1)*0.05, R[i]=(u_L->u_R interleaved)*0.05. 16-bit PCM. Passes ATSC A/85 (-24 LKFS +/-2 LU, -2 dBTP).",
+      "signal": {
+        "generator": "LCG",
+        "seed": 999,
+        "multiplier": 1664525,
+        "increment": 1013904223,
+        "modulus": 4294967296,
+        "amplitude": 0.05,
+        "frequencyHz": null,
+        "drawOrder": "L then R per frame"
+      },
+      "sampleRate": 44100,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 10,
+      "target": "atsc",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -24.657,
+        "truePeakDbtp": -19.669,
+        "samplePeakDbfs": -26.023,
+        "naiveUngatedRmsLufs": -28.471,
+        "blockCount": 97,
+        "blocksAboveAbsoluteGate": 97,
+        "blocksAboveRelativeGate": 97
+      },
+      "ffmpegTruePeakComparable": false,
+      "exact": {
+        "truePeakDbtp": -19.669,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
+      "oracle": {
+        "integratedLufs": -24.7,
+        "ffmpegTruePeakDbtp": -20.9,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": false
+      }
+    },
+    {
+      "id": "nyq-boundary",
+      "file": "fixtures/nyq-boundary.wav",
+      "bytes": 264644,
+      "sha256": "000e07f429474490b272893f58ba5b63170a90652da9748009d2d3e6156e7ff6",
+      "description": "2 s 44.1 kHz mono 24-bit 21 kHz tone (0.5 amplitude, phase 0.785 rad) ending on a non-zero sample. Under the zero-extension boundary convention the exact 8x FFT true peak is about -4.28 / -3.74 dBTP, while ffmpeg ebur128 reads -6.0 (it attenuates file edges). This is a conservative over-read; it is the committed probe for the boundary convention and is not used as an ffmpeg-TP comparison fixture.",
+      "formula": "x[i] = 0.5*sin(2*pi*21000*i/44100 + 0.7853981633974483) for 2 s, mono 24-bit. Last sample is non-zero; samples outside the file are treated as zero.",
+      "signal": {
+        "amplitude": 0.5,
+        "frequencyHz": 21000,
+        "phaseRadians": 0.7853981633974483
+      },
+      "sampleRate": 44100,
+      "bitsPerSample": 24,
+      "channels": 1,
+      "durationSec": 2,
+      "target": "ebu",
+      "expectedDecision": "REJECT",
+      "expectedReasonCodes": [
+        "LOUDNESS_TOO_HIGH"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -5.675,
+        "truePeakDbtp": -4.284,
+        "samplePeakDbfs": -6.027,
+        "naiveUngatedRmsLufs": -9.722,
+        "blockCount": 17,
+        "blocksAboveAbsoluteGate": 17,
+        "blocksAboveRelativeGate": 17
+      },
+      "ffmpegTruePeakComparable": false,
+      "exact": {
+        "truePeakDbtp": -4.284,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
+      "oracle": {
+        "integratedLufs": -5.7,
+        "ffmpegTruePeakDbtp": -6,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": false
+      }
+    },
+    {
+      "id": "nyq-boundary-p118",
+      "file": "fixtures/nyq-boundary-p118.wav",
+      "bytes": 264644,
+      "sha256": "7acdc2c564cbc57fc1329c584bb7b5d9bd041a1da12c9744e072b08eb5aefcda",
+      "description": "2 s 44.1 kHz mono 24-bit 21 kHz tone (0.5 amplitude, phase 1.180 rad) ending on a non-zero sample. Under the zero-extension boundary convention the exact 8x FFT true peak is about -4.28 / -3.74 dBTP, while ffmpeg ebur128 reads -6.0 (it attenuates file edges). This is a conservative over-read; it is the committed probe for the boundary convention and is not used as an ffmpeg-TP comparison fixture.",
+      "formula": "x[i] = 0.5*sin(2*pi*21000*i/44100 + 1.18) for 2 s, mono 24-bit. Last sample is non-zero; samples outside the file are treated as zero.",
+      "signal": {
+        "amplitude": 0.5,
+        "frequencyHz": 21000,
+        "phaseRadians": 1.18
+      },
+      "sampleRate": 44100,
+      "bitsPerSample": 24,
+      "channels": 1,
+      "durationSec": 2,
+      "target": "ebu",
+      "expectedDecision": "REJECT",
+      "expectedReasonCodes": [
+        "LOUDNESS_TOO_HIGH"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -5.675,
+        "truePeakDbtp": -3.738,
+        "samplePeakDbfs": -6.035,
+        "naiveUngatedRmsLufs": -9.722,
+        "blockCount": 17,
+        "blocksAboveAbsoluteGate": 17,
+        "blocksAboveRelativeGate": 17
+      },
+      "ffmpegTruePeakComparable": false,
+      "exact": {
+        "truePeakDbtp": -3.738,
+        "oversampling": 8,
+        "boundary": "zero-extension",
+        "method": "zero-extended band-limited 8x FFT (numpy float64)",
+        "script": "scripts/exact-reference.py"
+      },
+      "oracle": {
+        "integratedLufs": -5.7,
+        "ffmpegTruePeakDbtp": -6,
+        "loudnessRangeLu": 0,
+        "ffmpegTruePeakComparable": false
       }
     },
     {
@@ -390,6 +623,8 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     },
     {
@@ -414,6 +649,8 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     },
     {
@@ -438,6 +675,8 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     },
     {
@@ -462,6 +701,8 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     },
     {
@@ -486,6 +727,8 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     },
     {
@@ -510,14 +753,23 @@
       ],
       "measurable": false,
       "meter": null,
+      "ffmpegTruePeakComparable": true,
+      "exact": null,
       "oracle": null
     }
   ],
+  "exactReference": {
+    "name": "zero-extended band-limited 8x FFT",
+    "implementation": "numpy float64 FFT (scripts/exact-reference.py)",
+    "oversampling": 8,
+    "boundary": "zero-extension",
+    "note": "Recorded by `python3 scripts/exact-reference.py --write`; the arithmetic definition is the same as src/true-peak.mjs but this is a separate implementation."
+  },
   "oracle": {
     "name": "ffmpeg",
     "version": "9.0.1",
     "filter": "ebur128=peak=true",
     "command": "ffmpeg -hide_banner -nostats -i <fixture> -filter_complex ebur128=peak=true -f null -",
-    "note": "Recorded from ffmpeg during pack preparation. Tests read these committed values; ffmpeg is not needed to run tests."
+    "note": "Recorded from ffmpeg during pack preparation. Integrated loudness is compared for every fixture; ffmpeg true peak only where ffmpegTruePeakComparable is true. Tests read these committed values; ffmpeg is not needed to run tests."
   }
 }

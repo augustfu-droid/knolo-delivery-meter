@@ -17,6 +17,7 @@ test('target profiles are pinned and distinct', () => {
   assert.equal(getTarget('nope'), null);
   assert.equal(DEFAULT_GUARD.loudnessLu, 0.1);
   assert.equal(DEFAULT_GUARD.truePeakDb, 0.1);
+  assert.equal(DEFAULT_GUARD.truePeakUncertaintyDb, 0.2);
 });
 
 test('every fixture produces the committed expected decision and reason codes', () => {
@@ -47,7 +48,7 @@ test('tp-burst REJECTS on true peak only; sample peak alone would pass', () => {
   assert.equal(v.checks.loudness.status, 'pass');
   assert.equal(v.checks.truePeak.status, 'fail');
   assert.ok(v.measurement.samplePeakDbfs < -1, 'sample peak is below the -1 dBTP ceiling');
-  assert.ok(v.measurement.truePeakDbtp > -1, '4x true peak is above the -1 dBTP ceiling');
+  assert.ok(v.measurement.truePeakDbtp > -1, '8x true peak is above the -1 dBTP ceiling');
   assert.ok(v.checks.truePeak.headroomDb < -0.1);
 });
 
@@ -78,18 +79,30 @@ test('guard band: a reading inside tolerance but near the limit is HOLD, not PAS
   assert.equal(noGuard.decision, 'PASS');
 });
 
-test('guard band also applies to true peak: a reading within 0.1 dB of the ceiling is HOLD', () => {
+test('true-peak uncertainty + guard: an 8x reading must be 0.3 dB under the ceiling to PASS', () => {
   const a = analyzeFixture('pass-ebu');
-  // Synthesise a measurement sitting 0.05 dB below the -1 dBTP ceiling.
-  const fake = {
-    ...a,
-    metrics: { ...a.metrics, integratedLufs: -23.0, truePeakDbtp: -1.05 },
-  };
-  const v = decideDelivery(fake, 'ebu');
-  assert.equal(v.decision, 'HOLD');
-  assert.deepEqual(v.reasonCodes, ['TRUE_PEAK_NEAR_CEILING']);
-  const clear = decideDelivery({ ...fake, metrics: { ...fake.metrics, truePeakDbtp: -1.11 } }, 'ebu');
-  assert.equal(clear.decision, 'PASS');
+  const mk = (tp) => decideDelivery({ ...a, metrics: { ...a.metrics, integratedLufs: -23.0, truePeakDbtp: tp } }, 'ebu');
+
+  // measured -1.25 + 0.2 allowance = -1.05 upper bound -> 0.05 dB headroom -> HOLD.
+  const hold = mk(-1.25);
+  assert.equal(hold.decision, 'HOLD');
+  assert.deepEqual(hold.reasonCodes, ['TRUE_PEAK_NEAR_CEILING']);
+  assert.equal(hold.checks.truePeak.uncertaintyDb, 0.2);
+  assert.equal(hold.checks.truePeak.upperBoundDbtp, -1.05);
+  assert.equal(hold.checks.truePeak.headroomDb, 0.05);
+  assert.equal(hold.checks.truePeak.measuredHeadroomDb, 0.25);
+
+  // A reading only 0.05 over the ceiling is a clear REJECT once 0.2 dB is added.
+  const over = mk(-1.05);
+  assert.equal(over.decision, 'REJECT');
+  assert.deepEqual(over.reasonCodes, ['TRUE_PEAK_OVER_CEILING']);
+  assert.equal(over.checks.truePeak.headroomDb, -0.15);
+
+  // Boundaries: headroom exactly +0.1 or -0.1 is HOLD, not PASS/REJECT.
+  assert.equal(mk(-1.5).decision, 'PASS');
+  assert.equal(mk(-1.3).decision, 'HOLD');
+  assert.equal(mk(-1.1).decision, 'HOLD');
+  assert.equal(mk(-1.09).decision, 'REJECT');
 });
 
 test('missing target or unknown target is HOLD, never an assumed default', () => {
@@ -103,6 +116,40 @@ test('missing target or unknown target is HOLD, never an assumed default', () =>
   const unknown = decideDelivery(a, 'spotify');
   assert.equal(unknown.decision, 'HOLD');
   assert.deepEqual(unknown.reasonCodes, ['UNKNOWN_TARGET']);
+});
+
+test('Object.prototype keys are never accepted as target ids (no prototype lookup, no NaN verdict)', () => {
+  for (const key of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+    assert.equal(getTarget(key), null, `getTarget(${key})`);
+    const v = decideDelivery(analyzeFixture('pass-ebu'), key);
+    assert.equal(v.decision, 'HOLD', key);
+    assert.deepEqual(v.reasonCodes, ['UNKNOWN_TARGET'], key);
+    assert.equal(v.target, null, key);
+    const round = JSON.parse(JSON.stringify(v));
+    assert.deepEqual(round, v);
+    const walk = (x) => {
+      if (typeof x === 'number') assert.ok(Number.isFinite(x), `${key}: non-finite number`);
+      else if (Array.isArray(x)) x.forEach(walk);
+      else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+    };
+    walk(v);
+  }
+  assert.equal(Object.hasOwn(TARGETS, '__proto__'), false);
+});
+
+test('non-finite measurements are refused before any arithmetic', () => {
+  const a = analyzeFixture('pass-ebu');
+  for (const metrics of [
+    { ...a.metrics, integratedLufs: NaN },
+    { ...a.metrics, truePeakDbtp: Infinity },
+    { ...a.metrics, integratedLufs: null },
+  ]) {
+    const v = decideDelivery({ ...a, metrics }, 'ebu');
+    assert.equal(v.decision, 'HOLD');
+    assert.deepEqual(v.reasonCodes, ['MEASUREMENT_INVALID']);
+    const round = JSON.parse(JSON.stringify(v));
+    assert.deepEqual(round, v);
+  }
 });
 
 test('format, too-short and silent inputs are HOLD with the original named reason', () => {
@@ -139,6 +186,9 @@ test('verdict is JSON-safe and records its own bounds and guard', () => {
   assert.equal(v.target.targetLufs, -16);
   assert.equal(v.guard.loudnessLu, 0.1);
   assert.equal(v.guard.truePeakDb, 0.1);
+  assert.equal(v.guard.truePeakUncertaintyDb, 0.2);
+  assert.equal(v.checks.truePeak.uncertaintyDb, 0.2);
+  assert.equal(v.checks.truePeak.upperBoundDbtp, -0.623);
   assert.equal(v.checks.loudness.lowerBoundLufs, -17);
   assert.equal(v.checks.loudness.upperBoundLufs, -15);
   const walk = (x) => {

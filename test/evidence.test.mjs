@@ -9,6 +9,7 @@ import {
   ROOT,
   loadPins,
   readJson,
+  runCmd,
   runKnolo,
   sha256File,
 } from '../scripts/lib.mjs';
@@ -18,11 +19,11 @@ import { RULES } from '../src/queries.mjs';
 // The committed pin is frozen in the README and in these assertions.
 // Changing any skill text or card count must change this pin deliberately.
 const PIN = {
-  sha256: '492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d',
-  stateRoot: 'sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79',
-  sourceDigest: '8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19',
-  bytes: 28039,
-  chunks: 24,
+  sha256: '10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5',
+  stateRoot: 'sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078',
+  sourceDigest: '937ed1946872d084b483eff334844863e1ad029729d3539224bda80b116fbc99',
+  bytes: 30403,
+  chunks: 25,
 };
 
 test('committed pin, image, export report and build metadata agree', () => {
@@ -222,6 +223,18 @@ test('five skills exist with stable rule ids, hashes and chunks below the 1600-b
   }
 });
 
+test('demo refuses Object.prototype target ids without NaN output', () => {
+  for (const key of ['constructor', '__proto__', 'toString']) {
+    const r = runCmd(process.execPath, ['scripts/demo.mjs', '--fixture', 'pass-ebu', '--target', key]);
+    assert.notEqual(r.status, 0, `demo accepted target ${key}`);
+    assert.match(r.stderr, /Unknown target/);
+    assert.ok(!/NaN/.test(r.stdout + r.stderr), `NaN leaked for ${key}`);
+  }
+  const ok = runCmd(process.execPath, ['scripts/demo.mjs', '--fixture', 'pass-ebu', '--target', 'ebu']);
+  assert.equal(ok.status, 0);
+  assert.match(ok.stdout, /verdict: PASS/);
+});
+
 test('README and LICENSE carry the Apache-2.0 grant, AI disclosure and stated limits', () => {
   const readme = readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   const license = readFileSync(path.join(ROOT, 'LICENSE'), 'utf8');
@@ -243,7 +256,7 @@ test('offline demo page is self-contained and covers every fixture and target', 
   const m = /<script id="dm-data" type="application\/json">([\s\S]*?)<\/script>/.exec(html);
   assert.ok(m, 'embedded data script not found');
   const data = JSON.parse(m[1]);
-  assert.equal(data.fixtures.length, 15);
+  assert.equal(data.fixtures.length, 18);
   assert.deepEqual(Object.keys(data.targets).sort(), ['atsc', 'ebu', 'podcast']);
   assert.equal(data.pin.sha256, PIN.sha256);
   for (const f of data.fixtures) {

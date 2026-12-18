@@ -15,6 +15,8 @@ import { decideDelivery, TARGETS } from '../src/decision.mjs';
 
 const manifest = readJson(path.join(ROOT, 'fixtures', 'manifest.json'));
 const pin = readJson(path.join(ROOT, 'evidence', 'pins.json')).scopes.skills;
+const exportReport = readJson(path.join(ROOT, 'evidence', 'export-report.json'));
+const exportedImage = exportReport.images.find((i) => i.scope === 'skills');
 
 function compactVerdict(v) {
   return {
@@ -52,6 +54,7 @@ const fixtures = manifest.fixtures.map((f) => {
     expectedDecision: f.expectedDecision,
     formula: f.formula,
     meter: f.meter,
+    exact: f.exact,
     oracle: f.oracle,
     matrix,
   };
@@ -60,7 +63,7 @@ const fixtures = manifest.fixtures.map((f) => {
 const data = {
   generatedAt: new Date().toISOString(),
   source: 'Computed by src/analyze.mjs + src/decision.mjs for every fixture x target. Static replay; the real meter is Node.',
-  pin: { sha256: pin.sha256, stateRoot: pin.stateRoot, sourceDigest: pin.sourceDigest, bytes: 28039, chunks: 24 },
+  pin: { sha256: pin.sha256, stateRoot: pin.stateRoot, sourceDigest: pin.sourceDigest, bytes: exportedImage.bytes, chunks: exportedImage.chunks },
   targets: TARGETS,
   fixtures,
 };
@@ -113,7 +116,7 @@ const html = `<!doctype html>
 <body>
 <main>
   <h1>Delivery Meter — offline demo</h1>
-  <p class="lede">Gated ITU-R BS.1770 programme loudness and 4× true-peak preflight against a delivery target. Pick a synthetic fixture and a target. This page is a <strong>static replay</strong> of results computed by the real Node meter for every fixture × target; it is not a live in-browser meter and makes no network requests.</p>
+  <p class="lede">Gated ITU-R BS.1770 programme loudness and exact zero-extended 8× true-peak preflight against a delivery target. Pick a synthetic fixture and a target. This page is a <strong>static replay</strong> of results computed by the real Node meter for every fixture × target; it is not a live in-browser meter and makes no network requests.</p>
   <p class="pin">pin sha256 <span id="pin-sha"></span> · stateRoot <span id="pin-root"></span></p>
 
   <div class="controls">
@@ -133,11 +136,11 @@ const html = `<!doctype html>
   <h2>All fixtures (default target)</h2>
   <div class="panel" style="overflow-x:auto">
     <table>
-      <thead><tr><th>fixture</th><th>target</th><th>verdict</th><th>I LUFS</th><th>TP dBTP</th><th>sample peak</th><th>ffmpeg I / TP</th></tr></thead>
+      <thead><tr><th>fixture</th><th>target</th><th>verdict</th><th>I LUFS</th><th>TP dBTP</th><th>sample peak</th><th>exact 8× TP</th><th>ffmpeg I / TP</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <p class="lede">Synthetic fixtures only. ffmpeg values are recorded reference readings from <code>ebur128=peak=true</code>; tests do not require ffmpeg.</p>
+  <p class="lede">Synthetic fixtures only. True-peak oracle values are exact zero-extended band-limited 8× FFT readings (independent numpy reference); ffmpeg <code>ebur128=peak=true</code> is the loudness oracle and the TP oracle only where marked comparable. Tests do not require ffmpeg.</p>
 
   <footer>
     <p>Apache-2.0 · AI agent produced and tested on behalf of the repository owner · <a href="../README.md">README</a> · <a href="../evidence/checked.json">evidence/checked.json</a> · <a href="../fixtures/manifest.json">fixture manifest</a>.</p>
@@ -175,7 +178,8 @@ const html = `<!doctype html>
       ['Integrated loudness', fmt(m.integratedLufs) + ' LUFS', 'gated BS.1770-4' + (m.naiveUngatedRmsLufs !== undefined && m.naiveUngatedRmsLufs !== null ? ' · naive RMS ' + fmt(m.naiveUngatedRmsLufs) : '')],
       ['True peak (4×)', fmt(m.truePeakDbtp) + ' dBTP', 'ceiling ' + (v.checks && v.checks.truePeak && v.checks.truePeak.ceilingDbtp !== undefined ? v.checks.truePeak.ceilingDbtp : '—') + ' dBTP'],
       ['Sample peak', fmt(m.samplePeakDbfs) + ' dBFS', 'not the ceiling measure'],
-      ['ffmpeg ebur128', f.oracle ? fmt(f.oracle.integratedLufs, 1) + ' / ' + fmt(f.oracle.truePeakDbtp, 1) : '—', 'oracle I LUFS / TP dBTP'],
+      ['ffmpeg ebur128', f.oracle ? fmt(f.oracle.integratedLufs, 1) + ' / ' + fmt(f.oracle.ffmpegTruePeakDbtp, 1) : '—', 'ffmpeg I LUFS / TP dBTP' + (f.oracle && f.oracle.ffmpegTruePeakComparable === false ? ' (TP not used as oracle)' : '')],
+      ['exact 8× FFT', f.exact ? fmt(f.exact.truePeakDbtp, 2) : '—', 'zero-extension; primary TP oracle'],
       ['Duration / format', fmt(f.durationSec, 2) + ' s', f.channels + (f.channels === 1 ? ' ch' : ' ch') + ' · ' + f.sampleRate + ' Hz · ' + f.bitsPerSample + '-bit PCM']
     ];
     document.getElementById('metrics').innerHTML = cards.map(function (c) { return '<div class="metric"><div class="k">' + esc(c[0]) + '</div><div class="v">' + esc(c[1]) + '</div><div class="s">' + esc(c[2]) + '</div></div>'; }).join('');
@@ -193,7 +197,7 @@ const html = `<!doctype html>
   fixtures.forEach(function (f) {
     var tr = document.createElement('tr');
     var m = f.meter || {};
-    tr.innerHTML = '<td><code>' + esc(f.id) + '</code></td><td>' + esc(f.defaultTarget) + '</td><td><span class="badge ' + f.expectedDecision + '">' + f.expectedDecision + '</span></td><td>' + fmt(m.integratedLufs) + '</td><td>' + fmt(m.truePeakDbtp) + '</td><td>' + fmt(m.samplePeakDbfs) + '</td><td>' + (f.oracle ? esc(fmt(f.oracle.integratedLufs, 1) + ' / ' + fmt(f.oracle.truePeakDbtp, 1)) : '—') + '</td>';
+    tr.innerHTML = '<td><code>' + esc(f.id) + '</code></td><td>' + esc(f.defaultTarget) + '</td><td><span class="badge ' + f.expectedDecision + '">' + f.expectedDecision + '</span></td><td>' + fmt(m.integratedLufs) + '</td><td>' + fmt(m.truePeakDbtp) + '</td><td>' + fmt(m.samplePeakDbfs) + '</td><td>' + (f.exact ? fmt(f.exact.truePeakDbtp) : '—') + '</td><td>' + (f.oracle ? esc(fmt(f.oracle.integratedLufs, 1) + ' / ' + fmt(f.oracle.ffmpegTruePeakDbtp, 1)) : '—') + '</td>';
     tr.addEventListener('click', function () { fixtureSel.value = f.id; targetSel.value = f.defaultTarget; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.getElementById('rows').appendChild(tr);
   });

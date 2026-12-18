@@ -51,7 +51,6 @@ function main() {
   const packPath = path.join(EVIDENCE, 'skills.v5');
   const report = {
     schema: 'delivery-meter-receipt-check-v1',
-    checkedAt: new Date().toISOString(),
     pin: { byteSha256: pin.sha256, stateRoot: pin.stateRoot },
     commands: {
       verify: 'node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/receipts/<rule>.receipt.json --pack evidence/skills.v5',

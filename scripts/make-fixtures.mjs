@@ -267,6 +267,79 @@ function buildFixtureList() {
     });
   }
 
+
+  // 4b. F1: wideband seeded noise and near-Nyquist endings at a non-zero sample.
+  {
+    // Exact LCG from the independent review probe: seed 999, uniform [-0.05, 0.05).
+    // L and R draw in interleaved order, so the committed file matches the probe.
+    let state = 999;
+    const rnd = () => ((state = (state * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const sr44 = 44100;
+    const n = sr44 * 10;
+    const left = new Float64Array(n);
+    const right = new Float64Array(n);
+    for (let i = 0; i < n; i += 1) {
+      left[i] = (rnd() * 2 - 1) * 0.05;
+      right[i] = (rnd() * 2 - 1) * 0.05;
+    }
+    fixtures.push({
+      id: 'wideband-noise',
+      description:
+        '10 s 44.1 kHz stereo wideband uniform noise, +/-0.05 FS, LCG seed 999. EXACT 8x zero-extended FFT reference is about -19.67 dBTP; the old 49-tap 4x windowed-sinc read -20.39 (0.72 dB under) because its passband drooped near Nyquist. ffmpeg ebur128 reads about -20.9 on this content, so its true-peak value is recorded but not used as the TP oracle.',
+      formula:
+        's0=999; s=(s*1664525+1013904223)>>>0; u=s/4294967296; L[i]=(u*2-1)*0.05, R[i]=(u_L->u_R interleaved)*0.05. 16-bit PCM. Passes ATSC A/85 (-24 LKFS +/-2 LU, -2 dBTP).',
+      signal: {
+        generator: 'LCG',
+        seed: 999,
+        multiplier: 1664525,
+        increment: 1013904223,
+        modulus: 4294967296,
+        amplitude: 0.05,
+        frequencyHz: null,
+        drawOrder: 'L then R per frame',
+      },
+      sampleRate: sr44,
+      bitsPerSample: 16,
+      channels: 2,
+      durationSec: 10,
+      target: 'atsc',
+      expectedDecision: 'PASS',
+      expectedReasonCodes: ['PASS'],
+      ffmpegTruePeakComparable: false,
+      buffer: encodeWavPcm({ sampleRate: sr44, bitsPerSample: 16, channels: [left, right] }),
+    });
+  }
+  for (const [id, phase] of [
+    ['nyq-boundary', Math.PI / 4],
+    ['nyq-boundary-p118', 1.18],
+  ]) {
+    const sr44 = 44100;
+    const n = sr44 * 2;
+    const x = new Float64Array(n);
+    for (let i = 0; i < n; i += 1) {
+      x[i] = 0.5 * Math.sin((2 * Math.PI * 21000 * i) / sr44 + phase);
+    }
+    fixtures.push({
+      id,
+      description:
+        '2 s 44.1 kHz mono 24-bit 21 kHz tone (0.5 amplitude, phase ' +
+        phase.toFixed(3) +
+        ' rad) ending on a non-zero sample. Under the zero-extension boundary convention the exact 8x FFT true peak is about -4.28 / -3.74 dBTP, while ffmpeg ebur128 reads -6.0 (it attenuates file edges). This is a conservative over-read; it is the committed probe for the boundary convention and is not used as an ffmpeg-TP comparison fixture.',
+      formula:
+        `x[i] = 0.5*sin(2*pi*21000*i/44100 + ${phase}) for 2 s, mono 24-bit. Last sample is non-zero; samples outside the file are treated as zero.`,
+      signal: { amplitude: 0.5, frequencyHz: 21000, phaseRadians: phase },
+      sampleRate: sr44,
+      bitsPerSample: 24,
+      channels: 1,
+      durationSec: 2,
+      target: 'ebu',
+      expectedDecision: 'REJECT',
+      expectedReasonCodes: ['LOUDNESS_TOO_HIGH'],
+      ffmpegTruePeakComparable: false,
+      buffer: encodeWavPcm({ sampleRate: sr44, bitsPerSample: 24, channels: [x] }),
+    });
+  }
+
   // 5. Named non-measurable inputs: never PASS.
   {
     const t = tone(0.2, 0.05);
@@ -384,6 +457,7 @@ function main() {
     previous = null;
   }
   const previousOracle = new Map((previous?.fixtures ?? []).map((f) => [f.id, f.oracle ?? null]));
+  const previousExact = new Map((previous?.fixtures ?? []).map((f) => [f.id, f.exact ?? null]));
 
   const fixtures = buildFixtureList();
   const manifestFixtures = [];
@@ -435,6 +509,8 @@ function main() {
             blocksAboveRelativeGate: analysis.metrics.blocksAboveRelativeGate,
           }
         : null,
+      ffmpegTruePeakComparable: f.ffmpegTruePeakComparable ?? true,
+      exact: previousExact.get(f.id) ?? null,
       oracle: previousOracle.get(f.id) ?? null,
     });
   }
@@ -447,12 +523,21 @@ function main() {
     oracleTool: {
       name: 'ffmpeg',
       filter: 'ebur128=peak=true',
-      note: 'Reference values are recorded by scripts/oracle.mjs in the committed manifest. Tests never require ffmpeg; `npm run oracle` re-runs it when available.',
+      version: '9.0.1',
+      note: 'Integrated loudness reference and, where comparable, true-peak reference. Recorded by scripts/oracle.mjs; not needed for tests.',
+    },
+    exactReferenceTool: {
+      name: 'numpy zero-extended band-limited 8x FFT',
+      script: 'scripts/exact-reference.py',
+      oversampling: 8,
+      boundary: 'zero-extension',
+      note: 'Primary true-peak oracle. Independent float64 numpy FFT implementation; recorded in exact.truePeakDbtp by scripts/exact-reference.py --write.',
     },
     tolerances: {
       integratedLufs: 0.25,
-      truePeakDbtp: 0.5,
-      note: 'Maximum allowed absolute difference between this meter and the recorded ffmpeg ebur128 reference for the fixture suite.',
+      truePeakExactDbtp: 0.05,
+      truePeakFfmpegComparableDbtp: 0.5,
+      note: 'Live meter vs committed references. Exact 8x FFT is the primary true-peak reference for every measurable fixture; ffmpeg true-peak is compared only where ffmpegTruePeakComparable is true. Loudness is compared with ffmpeg everywhere.',
     },
     targets: TARGETS,
     fixtures: manifestFixtures,

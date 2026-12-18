@@ -6,6 +6,9 @@
  *   node scripts/build.mjs --twice    do all of that twice in two fresh HOMEs and
  *                                     require byte-identical images and pins
  *   node scripts/build.mjs --check    verify against committed evidence; write nothing
+ *   node scripts/build.mjs --refreeze deliberately re-freeze the pin after an
+ *                                     intended skill change (still runs the
+ *                                     double isolated build first)
  *
  * Nothing touches the real ~/.knolo or ~/.grok. Every command runs with
  * HOME=<fresh temp dir>. The image bytes, sha256, stateRoot, sourceDigest and
@@ -173,6 +176,7 @@ function main() {
   const args = new Set(process.argv.slice(2));
   const twice = args.has('--twice');
   const checkOnly = args.has('--check');
+  const refreeze = args.has('--refreeze');
 
   const builds = [];
   builds.push(buildOnce(twice ? 'a' : 'single'));
@@ -192,14 +196,14 @@ function main() {
       exportReportsIdentical: true,
       sha256: a.scope.sha256,
       stateRoot: a.scope.stateRoot,
-      builtAtA: a.builtAt,
-      builtAtB: b.builtAt,
     };
   }
 
   const first = builds[0];
   assert(Buffer.compare(first.image, builds[builds.length - 1].image) === 0, 'build outputs differ');
-  const comparison = compareCommitted(first, { allowMissing: true });
+  const comparison = refreeze
+    ? { hadCommitted: false, matches: null, refrozen: true }
+    : compareCommitted(first, { allowMissing: true });
 
   const buildInfo = {
     schema: 'delivery-meter-build-v1',
@@ -215,12 +219,26 @@ function main() {
       bytes: first.report.images[0].bytes,
       chunks: first.report.images[0].chunks,
     },
-    boxVerify: first.boxVerify,
+    // builtAt is fresh metadata and is deliberately excluded so a matching
+    // rebuild leaves evidence/build.json byte-identical.
+    boxVerify: {
+      ok: first.boxVerify.ok,
+      strict: first.boxVerify.strict,
+      scopes: (first.boxVerify.scopes ?? []).map(({ id, stateRoot, pinMatches, stale }) => ({ id, stateRoot, pinMatches, stale })),
+    },
     knoloVerify: first.knoloVerify,
     exportReport: first.report,
-    repeatedBuild: repeated,
+    repeatedBuild: repeated
+      ? {
+          isolatedHomes: repeated.isolatedHomes,
+          imageBytesIdentical: repeated.imageBytesIdentical,
+          exportReportsIdentical: repeated.exportReportsIdentical,
+          sha256: repeated.sha256,
+          stateRoot: repeated.stateRoot,
+        }
+      : null,
     comparedWithCommitted: comparison,
-    note: 'builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept so evidence/ stays byte-stable.',
+    note: 'builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept; the only time builtAt changes is a deliberate --refreeze after an intended skill change.',
   };
 
   if (checkOnly) {

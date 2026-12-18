@@ -16,7 +16,7 @@
     "host-check": "node scripts/host-check.mjs",
     "verify": "node scripts/verify.mjs",
     "oracle": "node scripts/oracle.mjs",
-    "fixtures": "node scripts/make-fixtures.mjs && node scripts/oracle.mjs --write",
+    "fixtures": "node scripts/make-fixtures.mjs && python3 scripts/exact-reference.py --write && node scripts/oracle.mjs --write",
     "demo": "node scripts/demo.mjs",
     "make-fixtures": "node scripts/make-fixtures.mjs",
     "docs": "node scripts/make-docs.mjs"

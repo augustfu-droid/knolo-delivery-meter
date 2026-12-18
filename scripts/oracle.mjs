@@ -1,21 +1,33 @@
 #!/usr/bin/env node
 /**
- * Optional ffmpeg oracle for the Delivery Meter fixture suite.
+ * Optional oracle checks for the Delivery Meter fixture suite.
  *
- *   node scripts/oracle.mjs            verify committed oracle values + meter
- *   node scripts/oracle.mjs --write    (re)record oracle values in the manifest
+ *   node scripts/oracle.mjs            run the LIVE meter and compare it with
+ *                                      the committed exact / ffmpeg references
+ *   node scripts/oracle.mjs --write    (re)record ffmpeg ebur128 values in the
+ *                                      manifest (the live meter is used too)
  *
- * ffmpeg is optional. `npm test` never invokes it: tests compare the meter
- * against the oracle values committed in fixtures/manifest.json. When ffmpeg
- * is installed this script re-derives those values with
- * `ffmpeg -filter_complex ebur128=peak=true` and checks the meter against
- * them within the manifest tolerances.
+ * Three independent comparisons for every measurable fixture:
+ *   1. live integrated loudness vs committed ffmpeg ebur128 integrated loudness
+ *      (tolerance 0.25 LU, all 12 measurable fixtures);
+ *   2. live true peak vs the committed exact zero-extended band-limited 8x FFT
+ *      reference from scripts/exact-reference.py (tolerance 0.05 dB, all 12);
+ *   3. live true peak vs committed ffmpeg ebur128 true peak (tolerance 0.5 dB)
+ *      ONLY where ffmpegTruePeakComparable is true. ffmpeg's edge handling and
+ *      its resampler under-read near-Nyquist / wideband content; those
+ *      fixtures record its value but use the exact FFT reference instead.
+ *
+ * The manifest meter values (produced by the same code at fixture generation)
+ * are also checked against the live meter for drift. ffmpeg is optional for
+ * the check; `--write` needs it. numpy is only needed to regenerate the exact
+ * reference with scripts/exact-reference.py, not for this script.
  */
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { analyzeWavBuffer } from '../src/analyze.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -54,90 +66,127 @@ export function runFfmpeg(file) {
   return parseEbur128Summary(r.stderr ?? '');
 }
 
-function fmt(n, sign = true) {
-  if (n === null || n === undefined) return 'n/a';
-  const s = typeof n === 'number' ? n.toFixed(2) : String(n);
-  return sign && typeof n === 'number' && n > 0 ? `+${s}` : s;
+function fmt(n, digits = 3) {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  return n.toFixed(digits);
 }
 
 function main() {
   const write = process.argv.includes('--write');
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   const version = ffmpegVersion();
-  if (!version) {
-    if (write) {
-      console.error('ffmpeg not found; cannot record oracle values. Tests do not need it.');
-      process.exit(1);
-    }
-    console.log('ffmpeg not found — oracle skipped. `npm test` uses committed oracle values and needs no ffmpeg.');
-    return;
+  if (write && !version) {
+    console.error('ffmpeg not found; cannot record oracle values. Tests do not need it.');
+    process.exit(1);
   }
 
-  const tolerances = manifest.tolerances;
+  const tol = manifest.tolerances;
   let failures = 0;
-  let checked = 0;
+  let liveCount = 0;
   const rows = [];
+
   for (const fixture of manifest.fixtures) {
-    const file = path.join(ROOT, fixture.file);
     if (!fixture.measurable) {
       if (write) fixture.oracle = null;
       continue;
     }
-    let fresh;
-    try {
-      fresh = runFfmpeg(file);
-    } catch (err) {
-      console.error(`oracle failed for ${fixture.id}: ${err.message}`);
+    liveCount += 1;
+    const file = path.join(ROOT, fixture.file);
+    const live = analyzeWavBuffer(readFileSync(file));
+    if (!live.measurable) {
+      console.error(`${fixture.id}: LIVE METER says not measurable: ${live.reasonCode}`);
       failures += 1;
       continue;
     }
-    checked += 1;
-    if (write) {
-      fixture.oracle = {
-        integratedLufs: fresh.integratedLufs,
-        truePeakDbtp: fresh.truePeakDbtp,
-        loudnessRangeLu: fresh.loudnessRangeLu,
-      };
-    } else {
-      const rec = fixture.oracle;
-      if (!rec) {
-        console.error(`${fixture.id}: manifest has no oracle record (run with --write)`);
+    const liveI = live.metrics.integratedLufs;
+    const liveTp = live.metrics.truePeakDbtp;
+
+    // live meter must reproduce the committed manifest meter (drift guard).
+    if (liveI !== fixture.meter.integratedLufs || liveTp !== fixture.meter.truePeakDbtp) {
+      console.error(
+        `${fixture.id}: LIVE METER drifted from manifest meter: live I=${liveI} TP=${liveTp}, manifest I=${fixture.meter.integratedLufs} TP=${fixture.meter.truePeakDbtp}`
+      );
+      failures += 1;
+    }
+
+    if (!fixture.exact || typeof fixture.exact.truePeakDbtp !== 'number') {
+      console.error(`${fixture.id}: no committed exact true-peak reference (run python3 scripts/exact-reference.py --write)`);
+      failures += 1;
+      continue;
+    }
+    const dExact = liveTp - fixture.exact.truePeakDbtp;
+    const okExact = Math.abs(dExact) <= tol.truePeakExactDbtp;
+
+    let fresh = null;
+    if (version) {
+      try {
+        fresh = runFfmpeg(file);
+      } catch (error) {
+        console.error(`ffmpeg failed for ${fixture.id}: ${error.message}`);
         failures += 1;
         continue;
       }
-      const oracleDrift = Math.max(
-        Math.abs(rec.integratedLufs - fresh.integratedLufs),
-        Math.abs(rec.truePeakDbtp - fresh.truePeakDbtp)
-      );
-      if (oracleDrift > 0.051) {
-        console.error(
-          `${fixture.id}: recorded oracle differs from this ffmpeg by ${oracleDrift.toFixed(2)} dB/LU ` +
-            `(recorded I=${rec.integratedLufs} TP=${rec.truePeakDbtp}; fresh I=${fresh.integratedLufs} TP=${fresh.truePeakDbtp})`
-        );
-        failures += 1;
-      }
-      const dI = fixture.meter.integratedLufs - fresh.integratedLufs;
-      const dTp = fixture.meter.truePeakDbtp - fresh.truePeakDbtp;
-      const okI = Math.abs(dI) <= tolerances.integratedLufs;
-      const okTp = Math.abs(dTp) <= tolerances.truePeakDbtp;
-      if (!okI || !okTp) {
-        console.error(
-          `${fixture.id}: meter outside oracle tolerance: dI=${dI.toFixed(2)} LU (limit ${tolerances.integratedLufs}), ` +
-            `dTP=${dTp.toFixed(2)} dB (limit ${tolerances.truePeakDbtp})`
-        );
-        failures += 1;
-      }
-      rows.push({
-        id: fixture.id,
-        meterI: fixture.meter.integratedLufs,
-        ffI: fresh.integratedLufs,
-        dI,
-        meterTp: fixture.meter.truePeakDbtp,
-        ffTp: fresh.truePeakDbtp,
-        dTp,
-        ok: okI && okTp,
-      });
     }
+
+    if (write) {
+      fixture.oracle = {
+        integratedLufs: fresh.integratedLufs,
+        ffmpegTruePeakDbtp: fresh.truePeakDbtp,
+        loudnessRangeLu: fresh.loudnessRangeLu,
+        ffmpegTruePeakComparable: fixture.ffmpegTruePeakComparable !== false,
+      };
+    }
+
+    const oracle = fixture.oracle;
+    if (!oracle) {
+      console.error(`${fixture.id}: no committed oracle record (run with --write)`);
+      failures += 1;
+      continue;
+    }
+
+    const dI = liveI - oracle.integratedLufs;
+    const okI = Math.abs(dI) <= tol.integratedLufs;
+    const dFf = liveTp - oracle.ffmpegTruePeakDbtp;
+    const comparable = oracle.ffmpegTruePeakComparable === true;
+    const okFf = !comparable || Math.abs(dFf) <= tol.truePeakFfmpegComparableDbtp;
+    const ok = okExact && okI && okFf;
+
+    if (fresh) {
+      // The committed oracle must still be reproducible by this ffmpeg.
+      const drift = Math.max(
+        Math.abs(oracle.integratedLufs - fresh.integratedLufs),
+        Math.abs(oracle.ffmpegTruePeakDbtp - fresh.truePeakDbtp)
+      );
+      if (drift > 0.051) {
+        console.error(
+          `${fixture.id}: recorded ffmpeg oracle drifted by ${drift.toFixed(2)} from this ffmpeg ` +
+            `(recorded I=${oracle.integratedLufs} TP=${oracle.ffmpegTruePeakDbtp}; fresh I=${fresh.integratedLufs} TP=${fresh.truePeakDbtp})`
+        );
+        failures += 1;
+      }
+    }
+
+    if (!ok) {
+      failures += 1;
+      console.error(
+        `${fixture.id}: LIVE METER outside oracle tolerance: ` +
+          `dI=${dI.toFixed(3)} (limit ${tol.integratedLufs}), dExact=${dExact.toFixed(3)} (limit ${tol.truePeakExactDbtp}), ` +
+          `dFfmpeg=${dFf.toFixed(3)} (comparable=${comparable}, limit ${tol.truePeakFfmpegComparableDbtp})`
+      );
+    }
+    rows.push({
+      id: fixture.id,
+      liveI,
+      ffI: oracle.integratedLufs,
+      dI,
+      liveTp,
+      exactTp: fixture.exact.truePeakDbtp,
+      dExact,
+      ffTp: oracle.ffmpegTruePeakDbtp,
+      dFf,
+      comparable,
+      ok,
+    });
   }
 
   if (write) {
@@ -146,27 +195,21 @@ function main() {
       version,
       filter: 'ebur128=peak=true',
       command: 'ffmpeg -hide_banner -nostats -i <fixture> -filter_complex ebur128=peak=true -f null -',
-      note: 'Recorded from ffmpeg during pack preparation. Tests read these committed values; ffmpeg is not needed to run tests.',
+      note: 'Recorded from ffmpeg during pack preparation. Integrated loudness is compared for every fixture; ffmpeg true peak only where ffmpegTruePeakComparable is true. Tests read these committed values; ffmpeg is not needed to run tests.',
     };
     writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
-    console.log(`Recorded ffmpeg ${version} oracle values for ${checked} measurable fixtures.`);
-    for (const fixture of manifest.fixtures) {
-      if (fixture.measurable) {
-        console.log(
-          `  ${fixture.id.padEnd(16)} ffmpeg I=${fmt(fixture.oracle.integratedLufs)} TP=${fmt(fixture.oracle.truePeakDbtp)} LRA=${fmt(fixture.oracle.loudnessRangeLu, false)}` +
-            `   meter I=${fmt(fixture.meter.integratedLufs)} TP=${fmt(fixture.meter.truePeakDbtp)}`
-        );
-      }
-    }
-    return;
+    console.log(`Recorded ffmpeg ${version} oracle values for ${liveCount} measurable fixtures.`);
   }
 
-  console.log(`ffmpeg ${version} ebur128=peak=true oracle check (${checked} fixtures)`);
-  console.log('id                meterI  ffmpegI   dI    meterTP ffmpegTP  dTP   ok');
+  console.log(
+    `\nDelivery Meter oracle check — LIVE meter vs committed references${version ? ` (ffmpeg ${version} re-read)` : ' (ffmpeg not installed: committed ffmpeg values used)'}`
+  );
+  console.log('id                 liveI   ffI     dI    liveTP   exactTP dExact   ffTP   dFf  ffTPcmp ok');
   for (const r of rows) {
     console.log(
-      `${r.id.padEnd(16)} ${fmt(r.meterI)}  ${fmt(r.ffI).padStart(7)} ${fmt(r.dI).padStart(6)}   ` +
-        `${fmt(r.meterTp).padStart(7)} ${fmt(r.ffTp).padStart(8)} ${fmt(r.dTp).padStart(6)}   ${r.ok ? 'yes' : 'NO'}`
+      `${r.id.padEnd(18)} ${fmt(r.liveI, 2).padStart(6)} ${fmt(r.ffI, 2).padStart(6)} ${fmt(r.dI, 2).padStart(6)}   ` +
+        `${fmt(r.liveTp, 2).padStart(6)} ${fmt(r.exactTp, 2).padStart(8)} ${fmt(r.dExact, 2).padStart(6)}   ` +
+        `${fmt(r.ffTp, 2).padStart(6)} ${fmt(r.dFf, 2).padStart(6)}  ${r.comparable ? 'yes' : 'no '}       ${r.ok ? 'yes' : 'NO'}`
     );
   }
   if (failures > 0) {
@@ -174,7 +217,8 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `\nAll ${checked} measurable fixtures agree: |dI| <= ${tolerances.integratedLufs} LU, |dTP| <= ${tolerances.truePeakDbtp} dB.`
+    `\nAll ${liveCount} measurable fixtures: live meter vs exact 8x FFT |dTP| <= ${tol.truePeakExactDbtp} dB; ` +
+      `vs ffmpeg |dI| <= ${tol.integratedLufs} LU; ffmpeg TP only where comparable (<= ${tol.truePeakFfmpegComparableDbtp} dB).`
   );
 }
 

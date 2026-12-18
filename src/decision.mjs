@@ -42,16 +42,22 @@ export const TARGETS = Object.freeze({
   }),
 });
 
-export const DEFAULT_GUARD = Object.freeze({ loudnessLu: 0.1, truePeakDb: 0.1 });
+import { TRUE_PEAK_UNCERTAINTY_DB } from './true-peak.mjs';
+
+export const DEFAULT_GUARD = Object.freeze({ loudnessLu: 0.1, truePeakDb: 0.1, truePeakUncertaintyDb: TRUE_PEAK_UNCERTAINTY_DB });
 
 export function getTarget(targetId) {
   if (typeof targetId !== 'string') return null;
-  return TARGETS[targetId] ?? null;
+  // Own-property lookup only: prototype keys such as "constructor",
+  // "__proto__" or "toString" must never be accepted as target ids.
+  return Object.hasOwn(TARGETS, targetId) ? TARGETS[targetId] : null;
 }
 
 function checkLoudness(measuredLufs, target, guardLu) {
-  const deltaLu = measuredLufs - target.targetLufs;
-  const marginLu = target.toleranceLu - Math.abs(deltaLu);
+  // Round the reported values first so a boundary exactly on the guard is a
+  // HOLD, never a floating-point-epsilon PASS.
+  const deltaLu = Number((measuredLufs - target.targetLufs).toFixed(3));
+  const marginLu = Number((target.toleranceLu - Math.abs(deltaLu)).toFixed(3));
   let status;
   if (marginLu > guardLu) status = 'pass';
   else if (marginLu < -guardLu) status = 'fail';
@@ -77,8 +83,15 @@ function checkLoudness(measuredLufs, target, guardLu) {
   };
 }
 
-function checkTruePeak(measuredDbtp, target, guardDb) {
-  const headroomDb = target.truePeakCeilingDbtp - measuredDbtp;
+function checkTruePeak(measuredDbtp, target, guardDb, uncertaintyDb) {
+  // Conservative decision: add the true-peak uncertainty allowance to the
+  // measured value, then compare that upper bound with the ceiling. This
+  // makes the effective true-peak margin (uncertainty + guard) wider than the
+  // loudness guard so an 8x-grid miss or estimator shortfall cannot PASS a
+  // file that is actually over the ceiling.
+  const upperBoundDbtp = Number((measuredDbtp + uncertaintyDb).toFixed(3));
+  const headroomDb = Number((target.truePeakCeilingDbtp - upperBoundDbtp).toFixed(3));
+  const measuredHeadroomDb = Number((target.truePeakCeilingDbtp - measuredDbtp).toFixed(3));
   let status;
   if (headroomDb > guardDb) status = 'pass';
   else if (headroomDb < -guardDb) status = 'fail';
@@ -86,8 +99,11 @@ function checkTruePeak(measuredDbtp, target, guardDb) {
   return {
     status,
     measuredDbtp,
+    upperBoundDbtp,
+    uncertaintyDb,
     ceilingDbtp: target.truePeakCeilingDbtp,
     headroomDb: Number(headroomDb.toFixed(3)),
+    measuredHeadroomDb,
     guardDb,
     reasonCode:
       status === 'pass'
@@ -104,7 +120,11 @@ function holdForFormat(analysis, target, guard, reasonCode, summary) {
     reasonCodes: [reasonCode],
     summary,
     target: target ? { ...target } : null,
-    guard: { loudnessLu: guard.loudnessLu, truePeakDb: guard.truePeakDb },
+    guard: {
+      loudnessLu: guard.loudnessLu,
+      truePeakDb: guard.truePeakDb,
+      truePeakUncertaintyDb: guard.truePeakUncertaintyDb ?? TRUE_PEAK_UNCERTAINTY_DB,
+    },
     format: analysis.format ?? null,
     measurement: analysis.metrics ?? null,
     checks: {
@@ -126,6 +146,8 @@ export function decideDelivery(analysis, targetId, options = {}) {
   const guard = {
     loudnessLu: options.guardLu ?? options.loudnessLu ?? DEFAULT_GUARD.loudnessLu,
     truePeakDb: options.guardDb ?? options.truePeakDb ?? DEFAULT_GUARD.truePeakDb,
+    truePeakUncertaintyDb:
+      options.truePeakUncertaintyDb ?? DEFAULT_GUARD.truePeakUncertaintyDb,
   };
   const target = getTarget(targetId);
 
@@ -151,8 +173,21 @@ export function decideDelivery(analysis, targetId, options = {}) {
   }
 
   const m = analysis.metrics;
+  if (
+    !m ||
+    !Number.isFinite(m.integratedLufs) ||
+    !Number.isFinite(m.truePeakDbtp)
+  ) {
+    return holdForFormat(
+      { ...analysis, metrics: null },
+      target,
+      guard,
+      'MEASUREMENT_INVALID',
+      'Analysis did not produce finite integrated loudness and true peak; refusing to do arithmetic on it.'
+    );
+  }
   const loudness = checkLoudness(m.integratedLufs, target, guard.loudnessLu);
-  const truePeak = checkTruePeak(m.truePeakDbtp, target, guard.truePeakDb);
+  const truePeak = checkTruePeak(m.truePeakDbtp, target, guard.truePeakDb, guard.truePeakUncertaintyDb);
 
   const failCodes = [];
   const holdCodes = [];
@@ -183,7 +218,11 @@ export function decideDelivery(analysis, targetId, options = {}) {
     reasonCodes,
     summary,
     target: { ...target },
-    guard: { loudnessLu: guard.loudnessLu, truePeakDb: guard.truePeakDb },
+    guard: {
+      loudnessLu: guard.loudnessLu,
+      truePeakDb: guard.truePeakDb,
+      truePeakUncertaintyDb: guard.truePeakUncertaintyDb,
+    },
     format: analysis.format,
     measurement: m,
     checks: {

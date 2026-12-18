@@ -107,6 +107,10 @@ async function main() {
         sources[0].source === expectedSource,
         `${rule.ruleId}: top hit source ${sources[0].source} != ${expectedSource}`
       );
+      assert(
+        sources.every((s) => s.source === expectedSource),
+        `${rule.ruleId}: every hit must come from ${expectedSource}, got ${sources.map((s) => s.source).join(', ')}`
+      );
 
       const gets = [];
       for (const hit of payload.hits) {

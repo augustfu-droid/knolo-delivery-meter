@@ -13,7 +13,7 @@ export const RULES = Object.freeze([
   Object.freeze({
     ruleId: 'R1',
     skill: 'delivery-targets',
-    query: 'EBU delivery target tolerance',
+    query: 'EBU ATSC podcast tolerance',
     targetScope: Object.freeze(['ebu']),
     title: 'Pick the delivery target first',
   }),
@@ -27,14 +27,14 @@ export const RULES = Object.freeze([
   Object.freeze({
     ruleId: 'R3',
     skill: 'true-peak',
-    query: 'true peak sample peak oversampling',
+    query: 'true peak sample peak interpolation',
     targetScope: null,
     title: 'True peak is not sample peak',
   }),
   Object.freeze({
     ruleId: 'R4',
     skill: 'format-and-channels',
-    query: 'PCM WAV channels sample rate bit depth',
+    query: 'PCM channels mono stereo bit depth',
     targetScope: null,
     title: 'Format and channel preconditions',
   }),

@@ -1,6 +1,6 @@
 {
   "schema": "delivery-meter-mcp-collect-v1",
-  "collectedAt": "2026-12-18T07:19:58.473Z",
+  "collectedAt": "2026-12-18T07:42:32.157Z",
   "protocolVersion": "2025-11-25",
   "clientInfo": {
     "name": "delivery-meter-evidence-client",
@@ -19,8 +19,8 @@
   "transport": "stdio (newline-delimited JSON-RPC 2.0)",
   "mount": {
     "id": "skills",
-    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "sha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
     "principal": "box:reader",
     "agentId": "receiver",
     "auditDir": "temporary (outside repository)"
@@ -29,15 +29,15 @@
     {
       "ruleId": "R1",
       "skill": "delivery-targets",
-      "query": "EBU delivery target tolerance",
+      "query": "EBU ATSC podcast tolerance",
       "targetScope": [
         "ebu"
       ],
       "match": "all",
       "hitCount": 1,
-      "receiptId": "qr_1f46caf201a241f5a85b7778",
-      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-      "receiptResultRoot": "sha256-9839795874430a3f8d4c33d758bc30528c7f66309210329beb71003db03f9efb",
+      "receiptId": "qr_904aeb04b3824cd8b9a7865f",
+      "receiptStateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+      "receiptResultRoot": "sha256-21b5a77a3306ddb1ba8bd368f0d1e255ed5fa00dc2157cf4e07539d9114dac06",
       "topSource": "skills/delivery-targets/SKILL.md",
       "topLocator": "lines 11-20",
       "sources": [
@@ -64,9 +64,9 @@
       "targetScope": null,
       "match": "all",
       "hitCount": 1,
-      "receiptId": "qr_3d09909ce0c04734bf047e76",
-      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-      "receiptResultRoot": "sha256-e62f937073c377584ad428e6ce558ef0786d927af92f30a928d2e67c6e5bbac8",
+      "receiptId": "qr_be50b4bffa5f4c9a9b811103",
+      "receiptStateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+      "receiptResultRoot": "sha256-39298b550fc7de6f87b1f94a498f6b61c49cdf192e04bd5c32737065410e998b",
       "topSource": "skills/integrated-loudness/SKILL.md",
       "topLocator": "lines 11-18",
       "sources": [
@@ -89,13 +89,13 @@
     {
       "ruleId": "R3",
       "skill": "true-peak",
-      "query": "true peak sample peak oversampling",
+      "query": "true peak sample peak interpolation",
       "targetScope": null,
       "match": "all",
       "hitCount": 2,
-      "receiptId": "qr_4a442ec6eba745cdb49d3e82",
-      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-      "receiptResultRoot": "sha256-1ad3da53c88d3094c30c95ac7e2f21fb8007a72ee8aa4cdb5603cc1d6b2a5797",
+      "receiptId": "qr_23c78c74748d4a44a102492d",
+      "receiptStateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+      "receiptResultRoot": "sha256-89b54104f11cb7ceba4126f1d18153ae9bdc4679e617db91fbc1856a0e685982",
       "topSource": "skills/true-peak/SKILL.md",
       "topLocator": "lines 7-10",
       "sources": [
@@ -110,19 +110,19 @@
       ],
       "gets": [
         {
-          "objectId": "sha256-ae31255af5066de3bd80236618c6bb2d9c351d58be13a978c683443a1a26f56c",
+          "objectId": "sha256-eb7511747486876841284c1950764d96aa25c77bdfca2e1d12af2085bbdd4bda",
           "start": 0,
-          "end": 305,
-          "contentBytes": 305,
-          "contentSha256": "dc924cfd7c5be953e176ef7da427bae21de956d7b0e00f700a7d8587808901d9",
+          "end": 320,
+          "contentBytes": 320,
+          "contentSha256": "c21cd93d78f078d02bf051a34de27542299d9994de09c2d1acac4bef5af6342c",
           "source": "skills/true-peak/SKILL.md"
         },
         {
-          "objectId": "sha256-5d7da5cc9ce8fbafbbf3a7707e212290d84035504fb78f162dcbce6103b4aa9c",
+          "objectId": "sha256-fa207d13ed31bc3225b4d028835586a21324409d100002439fcc0a01d243fe01",
           "start": 0,
-          "end": 212,
-          "contentBytes": 212,
-          "contentSha256": "c3dd8f6b16bd9a8d8ac8e2f8d146ad06281af8e2641cf1f54ddda54ca6354d4c",
+          "end": 292,
+          "contentBytes": 292,
+          "contentSha256": "4bc3b40c08224adb11caa2d62e4554faeb6f1c69e82098453d75fbda7b2dc544",
           "source": "skills/true-peak/SKILL.md"
         }
       ]
@@ -130,22 +130,34 @@
     {
       "ruleId": "R4",
       "skill": "format-and-channels",
-      "query": "PCM WAV channels sample rate bit depth",
+      "query": "PCM channels mono stereo bit depth",
       "targetScope": null,
       "match": "all",
-      "hitCount": 1,
-      "receiptId": "qr_bb321bc97ae44e1b95715e9f",
-      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-      "receiptResultRoot": "sha256-c93804a56b6671559dfdf7aa23d37f3d8086b456d5192017a332d9b3263bcb33",
+      "hitCount": 2,
+      "receiptId": "qr_b9b0cd131ada44728af11d75",
+      "receiptStateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+      "receiptResultRoot": "sha256-a5bf0b501031bb51374c4280e559b7340a1b40d8942bb5d699ee2bbd15c799f4",
       "topSource": "skills/format-and-channels/SKILL.md",
-      "topLocator": "lines 20-31",
+      "topLocator": "lines 11-19",
       "sources": [
+        {
+          "source": "skills/format-and-channels/SKILL.md",
+          "locator": "lines 11-19"
+        },
         {
           "source": "skills/format-and-channels/SKILL.md",
           "locator": "lines 20-31"
         }
       ],
       "gets": [
+        {
+          "objectId": "sha256-a2ca924579bdb2102a8c237524cd1816d2fca80821cd248fd1757a73c3a12cdc",
+          "start": 0,
+          "end": 767,
+          "contentBytes": 767,
+          "contentSha256": "de49b01a50576a7cb2237d43a2c40e6aa98d45ab12e97db44d1ecdc3440856b1",
+          "source": "skills/format-and-channels/SKILL.md"
+        },
         {
           "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
           "start": 0,
@@ -163,15 +175,15 @@
       "targetScope": null,
       "match": "all",
       "hitCount": 2,
-      "receiptId": "qr_e7bbd015194448afbf59dbfd",
-      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-      "receiptResultRoot": "sha256-017c339790c8341c8545f4bb2e8914f6a51cea6034ebefff433fde4be8b577e0",
+      "receiptId": "qr_0fad24c8fb1b4107b868252f",
+      "receiptStateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+      "receiptResultRoot": "sha256-0ed60e331e6865f03726488378896a527e5fe2778ba5a397e669e12682152155",
       "topSource": "skills/delivery-decision/SKILL.md",
-      "topLocator": "lines 26-35",
+      "topLocator": "lines 19-27",
       "sources": [
         {
           "source": "skills/delivery-decision/SKILL.md",
-          "locator": "lines 26-35"
+          "locator": "lines 19-27"
         },
         {
           "source": "skills/delivery-decision/SKILL.md",
@@ -180,19 +192,19 @@
       ],
       "gets": [
         {
-          "objectId": "sha256-d0a77a5132b647ec10a6d69c0f001049beca24283dc512a831e167c8d7822916",
+          "objectId": "sha256-c0fe9db483b6bf6d7eea5d14f047a8547ab5e9a2fec56f0497603c22d38699ee",
           "start": 0,
-          "end": 546,
-          "contentBytes": 546,
-          "contentSha256": "400f2009698ad422a3e05e1c4e09fcb7b33ca181e6dfc0c95f044755ee56aa7f",
+          "end": 897,
+          "contentBytes": 897,
+          "contentSha256": "a9de76d6940fa35900e8f6d2cb4dc6e5c70f187d7017575ea68c9ea4c3348567",
           "source": "skills/delivery-decision/SKILL.md"
         },
         {
-          "objectId": "sha256-f96c9560506aa8971f268f1ddaa08127a97e4c79fe68929fb40f59f276718f79",
+          "objectId": "sha256-d53162eb131ca5376a98d3fe66468e845cd020737fc21c36e2f7ee11ea28bde9",
           "start": 0,
-          "end": 231,
-          "contentBytes": 231,
-          "contentSha256": "29859ce3b789d1dc8cb71102951ad53ce6712312d194f024c7a9cec89346ce48",
+          "end": 269,
+          "contentBytes": 269,
+          "contentSha256": "7fcf852bd67240180ddda4361eb67c1f2811e2bcba98eddb52d6c01b4f03011d",
           "source": "skills/delivery-decision/SKILL.md"
         }
       ]
@@ -202,9 +214,9 @@
     "results": [
       {
         "imageId": "skills",
-        "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
-        "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c",
+        "byteSha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+        "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078",
+        "commitDigest": "sha256-89a52d3670a726dbdb56b3435fbd16a4b3463ed55faf867593b4feca1e32d0a9",
         "valid": true
       }
     ]

@@ -126,6 +126,7 @@ export function analyzeWavBuffer(buffer) {
       hopSamples: loudness.hopSamples,
       oversampling: truePeak.oversampling,
       truePeakMethod: truePeak.method,
+      truePeakBoundary: truePeak.boundary,
       durationSec: round(wav.durationSec),
       sampleRate: wav.sampleRate,
       bitsPerSample: wav.bitsPerSample,

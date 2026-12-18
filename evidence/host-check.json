@@ -1,6 +1,5 @@
 {
   "schema": "delivery-meter-host-check-v1",
-  "checkedAt": "2026-12-18T07:24:49.964Z",
   "policy": {
     "requiredRules": [
       "R1",
@@ -12,7 +11,7 @@
     "targetScopedRules": [
       {
         "ruleId": "R1",
-        "query": "EBU delivery target tolerance",
+        "query": "EBU ATSC podcast tolerance",
         "targetScope": [
           "ebu"
         ]
@@ -51,7 +50,7 @@
       "actual": {
         "accepted": false,
         "code": "TARGET_MISMATCH",
-        "detail": "R1: receipt query \"EBU delivery target tolerance\" was collected for ebu, not atsc. A valid receipt for one target cannot authorize another."
+        "detail": "R1: receipt query \"EBU ATSC podcast tolerance\" was collected for ebu, not atsc. A valid receipt for one target cannot authorize another."
       },
       "passed": true
     },
@@ -65,7 +64,7 @@
       "actual": {
         "accepted": false,
         "code": "RULE_MISMATCH",
-        "detail": "R2: cited bundle was collected with query \"true peak sample peak oversampling\", expected \"gated integrated loudness relative gate blocks\" for integrated-loudness"
+        "detail": "R2: cited bundle was collected with query \"true peak sample peak interpolation\", expected \"gated integrated loudness relative gate blocks\" for integrated-loudness"
       },
       "passed": true
     },
@@ -107,7 +106,7 @@
       "actual": {
         "accepted": false,
         "code": "DECISION_MISMATCH",
-        "detail": "submitted decision does not match remeasuring tp-burst for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":-23.001,\"truePeakDbtp\":-23.007,\"samplePeakDbfs\":-23.007}, measured {\"decision\":\"REJECT\",\"reasonCodes\":[\"LOUDNESS_TOO_HIGH\",\"TRUE_PEAK_OVER_CEILING\"],\"targetId\":\"ebu\",\"integratedLufs\":-15.703,\"truePeakDbtp\":-0.817,\"samplePeakDbfs\":-3.926}"
+        "detail": "submitted decision does not match remeasuring tp-burst for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":-23.001,\"truePeakDbtp\":-23.005,\"samplePeakDbfs\":-23.007}, measured {\"decision\":\"REJECT\",\"reasonCodes\":[\"LOUDNESS_TOO_HIGH\",\"TRUE_PEAK_OVER_CEILING\"],\"targetId\":\"ebu\",\"integratedLufs\":-15.703,\"truePeakDbtp\":-0.823,\"samplePeakDbfs\":-3.926}"
       },
       "passed": true
     },

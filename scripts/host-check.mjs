@@ -306,7 +306,6 @@ export function runHostChecks(options = {}) {
 
   const report = {
     schema: 'delivery-meter-host-check-v1',
-    checkedAt: new Date().toISOString(),
     policy: {
       requiredRules: RULE_IDS,
       targetScopedRules: RULES.filter((r) => Array.isArray(r.targetScope) && r.targetScope.length > 0).map((r) => ({

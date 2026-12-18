@@ -1,20 +1,20 @@
 {
   "schema": "delivery-meter-query-map-v1",
   "pin": {
-    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
-    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+    "byteSha256": "10015c8e588b7cc7f83cca212fcbb1b47a26eade4d58e928d89c2d92ec211bb5",
+    "stateRoot": "sha256-869ceb51290d931c73193c20615f93a7bd4d49dbb4ab29f8ab646f21d96f4078"
   },
   "note": "Rule id -> expected retrieval query -> receipt bundle. The host requires the query text to match and the target-scoped delivery-targets receipt to have been collected for the requested target.",
   "rules": [
     {
       "ruleId": "R1",
       "skill": "delivery-targets",
-      "query": "EBU delivery target tolerance",
+      "query": "EBU ATSC podcast tolerance",
       "targetScope": [
         "ebu"
       ],
       "receiptFile": "evidence/receipts/delivery-targets.receipt.json",
-      "receiptId": "qr_1f46caf201a241f5a85b7778"
+      "receiptId": "qr_904aeb04b3824cd8b9a7865f"
     },
     {
       "ruleId": "R2",
@@ -22,23 +22,23 @@
       "query": "gated integrated loudness relative gate blocks",
       "targetScope": null,
       "receiptFile": "evidence/receipts/integrated-loudness.receipt.json",
-      "receiptId": "qr_3d09909ce0c04734bf047e76"
+      "receiptId": "qr_be50b4bffa5f4c9a9b811103"
     },
     {
       "ruleId": "R3",
       "skill": "true-peak",
-      "query": "true peak sample peak oversampling",
+      "query": "true peak sample peak interpolation",
       "targetScope": null,
       "receiptFile": "evidence/receipts/true-peak.receipt.json",
-      "receiptId": "qr_4a442ec6eba745cdb49d3e82"
+      "receiptId": "qr_23c78c74748d4a44a102492d"
     },
     {
       "ruleId": "R4",
       "skill": "format-and-channels",
-      "query": "PCM WAV channels sample rate bit depth",
+      "query": "PCM channels mono stereo bit depth",
       "targetScope": null,
       "receiptFile": "evidence/receipts/format-and-channels.receipt.json",
-      "receiptId": "qr_bb321bc97ae44e1b95715e9f"
+      "receiptId": "qr_b9b0cd131ada44728af11d75"
     },
     {
       "ruleId": "R5",
@@ -46,7 +46,7 @@
       "query": "PASS REJECT HOLD guard band decision",
       "targetScope": null,
       "receiptFile": "evidence/receipts/delivery-decision.receipt.json",
-      "receiptId": "qr_e7bbd015194448afbf59dbfd"
+      "receiptId": "qr_0fad24c8fb1b4107b868252f"
     }
   ]
 }

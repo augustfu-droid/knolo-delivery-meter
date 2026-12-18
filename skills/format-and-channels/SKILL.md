@@ -11,7 +11,7 @@ Measure only input this rule defines. A file that fails a precondition gets a na
 ## Accepted input
 
 - Container: RIFF/WAVE with a valid `fmt ` and `data` chunk; `blockAlign = channels * bytesPerSample`; data is a whole number of frames.
-- Encoding: linear PCM only (`formatTag = 1`). Float, compressed and other format tags are refused.
+- Encoding: linear PCM only (`formatTag = 1`). Float, compressed and other tags are refused; WAVE_FORMAT_EXTENSIBLE (`0xFFFE`) 24-bit PCM is also refused as `UNSUPPORTED_FORMAT` in v1.
 - Sample rate: 44.1 kHz or 48 kHz. K-weighting coefficients are recalculated for 44.1 kHz.
 - Bit depth: 16-bit or 24-bit PCM. Other depths are refused.
 - Channels: mono (1) or stereo (2). Channel weights are 1.0 each; LFE is not accepted. No 5.1 or other layouts.

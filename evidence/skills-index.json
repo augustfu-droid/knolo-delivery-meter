@@ -29,24 +29,24 @@
       "skill": "true-peak",
       "title": "True peak is not sample peak",
       "path": "skills/true-peak/SKILL.md",
-      "bytes": 1458,
-      "sha256": "0bd157551c8c8c5734e42164fe714273228903f4dd706b1b8587834f0c10c858"
+      "bytes": 2331,
+      "sha256": "9af8154d39bda130afc00c14702bb272f57d6815309bc62d663063706a5c0808"
     },
     {
       "ruleId": "R4",
       "skill": "format-and-channels",
       "title": "Format and channel preconditions",
       "path": "skills/format-and-channels/SKILL.md",
-      "bytes": 1600,
-      "sha256": "bee107ed3165ded70bb14df6369b075ab32a49bc06761cecb87ca7164039d64a"
+      "bytes": 1685,
+      "sha256": "a52ac19d2498d7d9d7e38f9f14eefbd7442b0d18c778161954e5b669b27c68fb"
     },
     {
       "ruleId": "R5",
       "skill": "delivery-decision",
       "title": "Decision order and guard band",
       "path": "skills/delivery-decision/SKILL.md",
-      "bytes": 1568,
-      "sha256": "9e27ec9d9dc3775f4ae24d24aa6cf3167cc282d98bdcc7e30255d60847c2b5cc"
+      "bytes": 2191,
+      "sha256": "58089a08209c02f8a08e4030a5efb8c3505955250efafd67d926de7ff39add15"
     }
   ]
 }

@@ -46,6 +46,14 @@ function runNode(args, timeout = 300000) {
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', error: r.error ?? null };
 }
 
+function cleanStderr(text) {
+  return String(text ?? '')
+    .split('\n')
+    .filter((line) => !/^\(node:\d+\) Warning:/.test(line) && !/^\(Use `node --trace-warnings/.test(line))
+    .join('\n')
+    .trim();
+}
+
 function parseTap(text) {
   const tests = [...text.matchAll(/^# tests (\d+)\s*$/gm)].map((m) => Number(m[1]));
   const pass = [...text.matchAll(/^# pass (\d+)\s*$/gm)].map((m) => Number(m[1]));
@@ -87,7 +95,7 @@ function main() {
       command: 'node scripts/build.mjs --twice',
       exitCode: r.status,
       output: buildOut,
-      stderr: r.stderr.trim().slice(0, 2000),
+      stderr: cleanStderr(r.stderr).slice(0, 2000),
     });
     if (!ok) console.error(`build step FAILED (exit ${r.status}): ${r.stderr.slice(-1500)}`);
   } catch (error) {
@@ -114,7 +122,7 @@ function main() {
         verifyCount: rc.verify?.length ?? 0,
         citeCount: rc.cite?.length ?? 0,
         negatives: (rc.negatives ?? []).map((n) => ({ name: n.name, exitCode: n.exitCode, passed: n.passed })),
-        stderr: r.stderr.trim().slice(0, 2000),
+        stderr: cleanStderr(r.stderr).slice(0, 2000),
       });
       if (!ok) console.error(`receipts step FAILED: ${r.stderr.slice(-1500)}`);
     } catch (error) {
@@ -132,7 +140,7 @@ function main() {
         exitCode: r.status,
         summary: hc.summary,
         cases: (hc.cases ?? []).map((c) => ({ id: c.id, expected: c.expected, actual: c.actual, passed: c.passed })),
-        stderr: r.stderr.trim().slice(0, 2000),
+        stderr: cleanStderr(r.stderr).slice(0, 2000),
       });
       if (!ok) console.error(`host-check step FAILED: ${r.stderr.slice(-1500)}`);
     } catch (error) {
@@ -154,7 +162,7 @@ function main() {
       status: skipped ? 'skipped (ffmpeg not installed; committed oracle values still tested)' : r.status === 0 ? 'ran' : 'failed',
       exitCode: r.status,
       summary: r.stdout.trim().split('\n').slice(-3).join('\n'),
-      stderr: r.stderr.trim().slice(0, 1000),
+      stderr: cleanStderr(r.stderr).slice(0, 1000),
     });
     if (!ok) console.error(`oracle step FAILED: ${r.stderr.slice(-1000)}`);
   } catch (error) {
@@ -175,7 +183,7 @@ function main() {
       exitCode: r.status,
       summary: tap,
       files: testFiles,
-      stderr: r.stderr.trim().slice(-2000),
+      stderr: cleanStderr(r.stderr).slice(-2000),
     });
     if (!ok) console.error(`test step FAILED:\n${r.stdout.slice(-4000)}\n${r.stderr.slice(-2000)}`);
   } catch (error) {
@@ -238,7 +246,6 @@ function main() {
 
   const checked = {
     schema: 'delivery-meter-checked-v1',
-    generatedAt: new Date().toISOString(),
     ok: overall,
     failures,
     node: process.version,

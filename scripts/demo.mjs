@@ -35,7 +35,7 @@ function usage() {
 function verdictFor(fixtureId, targetId) {
   const fixture = MANIFEST.fixtures.find((f) => f.id === fixtureId);
   if (!fixture) throw new Error(`Unknown fixture "${fixtureId}". Known: ${MANIFEST.fixtures.map((f) => f.id).join(', ')}`);
-  if (targetId !== undefined && targetId !== null && !TARGETS[targetId]) {
+  if (targetId !== undefined && targetId !== null && !Object.hasOwn(TARGETS, targetId)) {
     throw new Error(`Unknown target "${targetId}". Known: ${Object.keys(TARGETS).join(', ')}`);
   }
   const bytes = readFileSync(path.join(ROOT, fixture.file));
@@ -56,7 +56,7 @@ function printVerdict({ fixture, verdict }) {
   if (verdict.target) console.log(`target: ${verdict.target.label}`);
   if (verdict.measurement) {
     console.log(`integrated loudness: ${fmt(m.integratedLufs)} LUFS  (gated BS.1770-4; naive ungated RMS ${fmt(m.naiveUngatedRmsLufs)} LUFS, diagnostic only)`);
-    console.log(`true peak:           ${fmt(m.truePeakDbtp)} dBTP  (4x oversampling; sample peak ${fmt(m.samplePeakDbfs)} dBFS, not the ceiling measure)`);
+    console.log(`true peak:           ${fmt(m.truePeakDbtp)} dBTP  (8x FFT oversampling, zero-extension; sample peak ${fmt(m.samplePeakDbfs)} dBFS, not the ceiling measure)`);
     console.log(`blocks: ${m.blockCount} total, ${m.blocksAboveAbsoluteGate} above the -70 LUFS gate, ${m.blocksAboveRelativeGate} above the relative gate (${fmt(m.relativeThresholdLufs)} LUFS)`);
   }
   if (checks.loudness?.status && checks.loudness.status !== 'not_evaluated') {
@@ -65,7 +65,7 @@ function printVerdict({ fixture, verdict }) {
   }
   if (checks.truePeak?.status && checks.truePeak.status !== 'not_evaluated') {
     const t = checks.truePeak;
-    console.log(`true-peak check: ${t.status}  (headroom ${fmt(t.headroomDb)} dB; ceiling ${t.ceilingDbtp} dBTP; guard ${t.guardDb} dB)`);
+    console.log(`true-peak check: ${t.status}  (measured ${fmt(t.measuredDbtp)} + ${fmt(t.uncertaintyDb, 1)} dB allowance = upper bound ${fmt(t.upperBoundDbtp)} dBTP; headroom ${fmt(t.headroomDb)} dB; ceiling ${t.ceilingDbtp} dBTP; guard ${t.guardDb} dB)`);
   }
   console.log(`verdict: ${verdict.decision}`);
   console.log(`reasons: ${verdict.reasonCodes.join(', ')}`);
