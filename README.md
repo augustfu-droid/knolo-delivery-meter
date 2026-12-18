@@ -224,7 +224,7 @@ The host policy is an example, not a security boundary: the receipts are rule-le
 
 | path | what it is |
 | --- | --- |
-| `evidence/skills.v5` | committed V5 Knowledge Image (28,039 bytes, 24 chunks) built from `skills/` |
+| `evidence/skills.v5` | committed V5 Knowledge Image (30,403 bytes, 25 chunks) built from `skills/` |
 | `evidence/pins.json`, `evidence/policy.json` | box pins (`sha256`, `stateRoot`, `sourceDigest`, `builtAt`) and the default-deny query/read policy (principal `box:reader`) |
 | `evidence/export-report.json` | `knolo-box export` report: license, image pin, chunks; empty findings / overrides / confirmations; `path` normalised to `evidence/skills.v5` |
 | `evidence/build.json` | package versions, box verify result, `knolo verify` result, repeated-build determinism record |
