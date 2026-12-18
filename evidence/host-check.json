@@ -1,0 +1,143 @@
+{
+  "schema": "delivery-meter-host-check-v1",
+  "checkedAt": "2026-12-18T07:24:49.964Z",
+  "policy": {
+    "requiredRules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "targetScopedRules": [
+      {
+        "ruleId": "R1",
+        "query": "EBU delivery target tolerance",
+        "targetScope": [
+          "ebu"
+        ]
+      }
+    ],
+    "note": "Host policy: a decision must match the meter for the requested fixture+target, cite all five rule cards with verified bundles, and use a target-scoped delivery-targets receipt collected for that target. Receipts authenticate retrieval; they do not make a measurement true."
+  },
+  "summary": {
+    "cases": 8,
+    "passed": 8,
+    "failed": 0,
+    "allPassed": true
+  },
+  "cases": [
+    {
+      "id": "accept-valid-ebu-pass",
+      "description": "A complete, pin-matching five-rule receipt set plus the correct meter verdict for pass-ebu/ebu is accepted.",
+      "expected": {
+        "accepted": true,
+        "code": "ACCEPT"
+      },
+      "actual": {
+        "accepted": true,
+        "code": "ACCEPT",
+        "detail": "host accepted PASS for pass-ebu against ebu with 5/5 verified rule receipts"
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-wrong-target",
+      "description": "The same valid receipt set was collected for an EBU target request and is refused for an ATSC request.",
+      "expected": {
+        "accepted": false,
+        "code": "TARGET_MISMATCH"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "TARGET_MISMATCH",
+        "detail": "R1: receipt query \"EBU delivery target tolerance\" was collected for ebu, not atsc. A valid receipt for one target cannot authorize another."
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-wrong-rule",
+      "description": "A valid true-peak receipt is cited where the integrated-loudness rule is required.",
+      "expected": {
+        "accepted": false,
+        "code": "RULE_MISMATCH"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "RULE_MISMATCH",
+        "detail": "R2: cited bundle was collected with query \"true peak sample peak oversampling\", expected \"gated integrated loudness relative gate blocks\" for integrated-loudness"
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-gating-receipt-alone",
+      "description": "A valid receipt for the gating rule alone cannot authorize a pass: four required rule receipts are missing.",
+      "expected": {
+        "accepted": false,
+        "code": "EVIDENCE_INCOMPLETE"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "EVIDENCE_INCOMPLETE",
+        "detail": "missing required rule receipts: R1, R3, R4, R5. A receipt for one rule cannot authorize a pass."
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-missing-target",
+      "description": "No target was supplied; the host refuses rather than picking a default profile.",
+      "expected": {
+        "accepted": false,
+        "code": "TARGET_REQUIRED"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "TARGET_REQUIRED",
+        "detail": "request has no delivery target; the host will not assume one"
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-decision-from-other-fixture",
+      "description": "A valid five-rule bundle set presented with the PASS verdict measured for pass-ebu, but the request names tp-burst; the host re-measures and refuses.",
+      "expected": {
+        "accepted": false,
+        "code": "DECISION_MISMATCH"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "DECISION_MISMATCH",
+        "detail": "submitted decision does not match remeasuring tp-burst for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":-23.001,\"truePeakDbtp\":-23.007,\"samplePeakDbfs\":-23.007}, measured {\"decision\":\"REJECT\",\"reasonCodes\":[\"LOUDNESS_TOO_HIGH\",\"TRUE_PEAK_OVER_CEILING\"],\"targetId\":\"ebu\",\"integratedLufs\":-15.703,\"truePeakDbtp\":-0.817,\"samplePeakDbfs\":-3.926}"
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-silent-file-as-pass",
+      "description": "A silent 1 s file claimed as PASS is refused because remeasuring yields HOLD/SILENT_PROGRAMME.",
+      "expected": {
+        "accepted": false,
+        "code": "DECISION_MISMATCH"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "DECISION_MISMATCH",
+        "detail": "submitted decision does not match remeasuring silence for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}, measured {\"decision\":\"HOLD\",\"reasonCodes\":[\"SILENT_PROGRAMME\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}"
+      },
+      "passed": true
+    },
+    {
+      "id": "refuse-tampered-bundle",
+      "description": "A query-tampered copy of the delivery-targets bundle is refused by receipt verification inside the host gate.",
+      "expected": {
+        "accepted": false,
+        "code": "BUNDLE_INVALID"
+      },
+      "actual": {
+        "accepted": false,
+        "code": "BUNDLE_INVALID",
+        "detail": "R1: knolo receipt verify rejected <temp copy>/tampered-targets.receipt.json: knolo: Receipt bundle query text does not match its plan."
+      },
+      "passed": true
+    }
+  ]
+}

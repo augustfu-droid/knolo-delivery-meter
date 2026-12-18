@@ -1,0 +1,120 @@
+{
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "pack": {
+    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+  },
+  "principal": "box:reader",
+  "policy": {
+    "version": 1,
+    "default": "deny",
+    "rules": [
+      {
+        "effect": "allow",
+        "action": "query",
+        "principal": "box:reader",
+        "kind": "chunk"
+      },
+      {
+        "effect": "allow",
+        "action": "read",
+        "principal": "box:reader",
+        "kind": "chunk"
+      }
+    ]
+  },
+  "redacted": {
+    "caller": true
+  },
+  "receipt": {
+    "version": "openclaw-knolo-query-v1",
+    "receiptId": "qr_bb321bc97ae44e1b95715e9f",
+    "createdAt": "2026-12-18T07:19:57.767Z",
+    "imageId": "skills",
+    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "query": "PCM WAV channels sample rate bit depth",
+    "match": "all",
+    "hitCount": 1,
+    "durationMs": 7,
+    "queryResult": {
+      "version": 1,
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "plan": {
+        "version": 1,
+        "source": "knowledge-image-v5",
+        "kind": "chunk",
+        "filters": [],
+        "search": null,
+        "limit": 5,
+        "textQuery": {
+          "mode": "all",
+          "terms": [
+            {
+              "text": "pcm",
+              "phrase": false
+            },
+            {
+              "text": "wav",
+              "phrase": false
+            },
+            {
+              "text": "channels",
+              "phrase": false
+            },
+            {
+              "text": "sample",
+              "phrase": false
+            },
+            {
+              "text": "rate",
+              "phrase": false
+            },
+            {
+              "text": "bit",
+              "phrase": false
+            },
+            {
+              "text": "depth",
+              "phrase": false
+            }
+          ],
+          "rank": "relevance"
+        }
+      },
+      "planRoot": "sha256-afb7c3f7d5d793e7905c9360b04f02d08913c03771823b5b44fcc6eab50802a1",
+      "hits": [
+        {
+          "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
+          "kind": "chunk"
+        }
+      ],
+      "resultRoot": "sha256-c93804a56b6671559dfdf7aa23d37f3d8086b456d5192017a332d9b3263bcb33"
+    },
+    "authorization": {
+      "version": 1,
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+      "planRoot": "sha256-afb7c3f7d5d793e7905c9360b04f02d08913c03771823b5b44fcc6eab50802a1",
+      "principal": "box:reader",
+      "action": "query",
+      "decision": "allow",
+      "allowedHits": [
+        {
+          "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
+          "kind": "chunk"
+        }
+      ],
+      "deniedHits": [],
+      "authorizationRoot": "sha256-185fc74cf1b39ee3590442951aa3f7e0c2158ef5143f0f8d7632672d295ec079"
+    },
+    "returned": [
+      {
+        "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
+        "start": 0,
+        "end": 474
+      }
+    ]
+  }
+}

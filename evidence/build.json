@@ -1,0 +1,77 @@
+{
+  "schema": "delivery-meter-build-v1",
+  "command": "node scripts/build.mjs",
+  "node": "v22.23.2",
+  "packages": {
+    "@knolo/cli": "6.2.12",
+    "@knolo/box": "0.1.3",
+    "@knolo/mcp": "0.2.5",
+    "@knolo/core": "6.2.6"
+  },
+  "pinnedPackages": {
+    "@knolo/cli": "6.2.12",
+    "@knolo/box": "0.1.3",
+    "@knolo/mcp": "0.2.5",
+    "@knolo/core": "6.2.6"
+  },
+  "isolation": "Fresh temp HOME per build; real ~/.knolo and ~/.grok are never touched.",
+  "pin": {
+    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "sourceDigest": "8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19",
+    "bytes": 28039,
+    "chunks": 24
+  },
+  "boxVerify": {
+    "ok": true,
+    "strict": true,
+    "scopes": [
+      {
+        "id": "skills",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "builtAt": "2026-12-18T07:24:44.424Z",
+        "pinMatches": true,
+        "stale": false
+      }
+    ]
+  },
+  "knoloVerify": {
+    "verified": true,
+    "format": "v5-knowledge-image",
+    "version": 5,
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c"
+  },
+  "exportReport": {
+    "ok": true,
+    "license": "Apache-2.0",
+    "overrides": [],
+    "confirmations": [],
+    "images": [
+      {
+        "scope": "skills",
+        "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "bytes": 28039,
+        "chunks": 24,
+        "path": "evidence/skills.v5"
+      }
+    ],
+    "findings": []
+  },
+  "repeatedBuild": {
+    "isolatedHomes": 2,
+    "imageBytesIdentical": true,
+    "exportReportsIdentical": true,
+    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "builtAtA": "2026-12-18T07:24:44.424Z",
+    "builtAtB": "2026-12-18T07:24:45.001Z"
+  },
+  "comparedWithCommitted": {
+    "hadCommitted": true,
+    "matches": true,
+    "committedBuiltAt": "2026-12-18T07:19:30.688Z"
+  },
+  "note": "builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept so evidence/ stays byte-stable."
+}

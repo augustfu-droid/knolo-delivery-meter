@@ -1,0 +1,523 @@
+{
+  "version": 1,
+  "description": "Deterministic synthetic fixtures for the Delivery Meter pack. All signals are generated from documented sine formulas; no recorded or third-party audio is used.",
+  "generator": "scripts/make-fixtures.mjs",
+  "oracleTool": {
+    "name": "ffmpeg",
+    "filter": "ebur128=peak=true",
+    "note": "Reference values are recorded by scripts/oracle.mjs in the committed manifest. Tests never require ffmpeg; `npm run oracle` re-runs it when available."
+  },
+  "tolerances": {
+    "integratedLufs": 0.25,
+    "truePeakDbtp": 0.5,
+    "note": "Maximum allowed absolute difference between this meter and the recorded ffmpeg ebur128 reference for the fixture suite."
+  },
+  "targets": {
+    "ebu": {
+      "id": "ebu",
+      "standard": "EBU R 128",
+      "label": "EBU R 128 broadcast (-23 LUFS, +/-0.5 LU, -1 dBTP)",
+      "targetLufs": -23,
+      "toleranceLu": 0.5,
+      "truePeakCeilingDbtp": -1
+    },
+    "atsc": {
+      "id": "atsc",
+      "standard": "ATSC A/85",
+      "label": "ATSC A/85 broadcast (-24 LKFS, +/-2 LU, -2 dBTP)",
+      "targetLufs": -24,
+      "toleranceLu": 2,
+      "truePeakCeilingDbtp": -2
+    },
+    "podcast": {
+      "id": "podcast",
+      "standard": "Common podcast/web convention (not a formal standard)",
+      "label": "Podcast / web convention (-16 LUFS, +/-1 LU, -1 dBTP)",
+      "targetLufs": -16,
+      "toleranceLu": 1,
+      "truePeakCeilingDbtp": -1
+    }
+  },
+  "fixtures": [
+    {
+      "id": "gated-intro",
+      "file": "fixtures/gated-intro.wav",
+      "bytes": 1920044,
+      "sha256": "c7f6fd6f3e0240808af3ce5870c69e7c9900b493fad77e0dadd32061fdd9924a",
+      "description": "Dual-mono 1 kHz: 5 s at -50 dBFS peak amplitude followed by 5 s calibrated to -16.0 LUFS. Demonstrates the relative gate: the quiet half is excluded.",
+      "formula": "x(t) = 10^(-50/20)*sin(2*pi*1000*t) for 0<=t<5; x(t) = A16*sin(2*pi*1000*t) for 5<=t<10, both channels identical.",
+      "signal": {
+        "quietAmplitude": 0.0031622776601683794,
+        "loudAmplitude": 0.1583671806,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 10,
+      "target": "podcast",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -16.133,
+        "truePeakDbtp": -16.007,
+        "samplePeakDbfs": -16.007,
+        "naiveUngatedRmsLufs": -19.707,
+        "blockCount": 97,
+        "blocksAboveAbsoluteGate": 97,
+        "blocksAboveRelativeGate": 50
+      },
+      "oracle": {
+        "integratedLufs": -16.1,
+        "truePeakDbtp": -16,
+        "loudnessRangeLu": 7.8
+      }
+    },
+    {
+      "id": "tp-burst",
+      "file": "fixtures/tp-burst.wav",
+      "bytes": 1920044,
+      "sha256": "f87be37178b5929979ad958bd887428db6a27a72ab63ba578460cadcaed6a8e7",
+      "description": "10 s dual-mono 1 kHz at about -16 LUFS with a 10 ms 12 kHz burst (0.9 amplitude, 45 degree phase) at t=5 s. Sample peak is about -3.9 dBFS yet 4x true peak is about -0.8 dBTP: REJECT on true peak alone.",
+      "formula": "x(t) = A16*sin(2*pi*1000*t); for 5<=t<5.01 x(t) = 0.9*sin(2*pi*12000*t + pi/4); both channels identical. A16 calibrated for -16.0 LUFS.",
+      "signal": {
+        "baseAmplitude": 0.1583671806,
+        "burstAmplitude": 0.9,
+        "burstFrequencyHz": 12000,
+        "burstSeconds": 0.01,
+        "burstPhaseRadians": 0.7853981633974483,
+        "baseFrequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 10,
+      "target": "podcast",
+      "expectedDecision": "REJECT",
+      "expectedReasonCodes": [
+        "TRUE_PEAK_OVER_CEILING"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -15.703,
+        "truePeakDbtp": -0.817,
+        "samplePeakDbfs": -3.926,
+        "naiveUngatedRmsLufs": -16.564,
+        "blockCount": 97,
+        "blocksAboveAbsoluteGate": 97,
+        "blocksAboveRelativeGate": 97
+      },
+      "oracle": {
+        "integratedLufs": -15.7,
+        "truePeakDbtp": -0.8,
+        "loudnessRangeLu": 0.9
+      }
+    },
+    {
+      "id": "mono-tone",
+      "file": "fixtures/mono-tone.wav",
+      "bytes": 384044,
+      "sha256": "9a12fdf3cffa2e43235cac85c6db51a7ec05aafc7d890a4e87ea57d7975297f0",
+      "description": "4 s mono 1 kHz sine, amplitude 0.5. Reads about -9.0 LUFS: one channel only.",
+      "formula": "x(t) = 0.5*sin(2*pi*1000*t), one channel.",
+      "signal": {
+        "amplitude": 0.5,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 1,
+      "durationSec": 4,
+      "target": "podcast",
+      "expectedDecision": "REJECT",
+      "expectedReasonCodes": [
+        "LOUDNESS_TOO_HIGH"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -9.024,
+        "truePeakDbtp": -6.021,
+        "samplePeakDbfs": -6.021,
+        "naiveUngatedRmsLufs": -9.722,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -9,
+        "truePeakDbtp": -6,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "dual-mono-tone",
+      "file": "fixtures/dual-mono-tone.wav",
+      "bytes": 768044,
+      "sha256": "59a207eed427d3386e89cbb81f05ec41f7f369fc5b966f7bb7c9c6cdf3c7250a",
+      "description": "The same 4 s 1 kHz, amplitude 0.5 samples duplicated to both channels. Reads about -6.0 LUFS, exactly 3.01 LU louder: channel count is part of the measurement.",
+      "formula": "x(t) = 0.5*sin(2*pi*1000*t) in both channels (identical samples).",
+      "signal": {
+        "amplitude": 0.5,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "podcast",
+      "expectedDecision": "REJECT",
+      "expectedReasonCodes": [
+        "LOUDNESS_TOO_HIGH"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -6.014,
+        "truePeakDbtp": -6.021,
+        "samplePeakDbfs": -6.021,
+        "naiveUngatedRmsLufs": -6.712,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -6,
+        "truePeakDbtp": -6,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "pass-ebu",
+      "file": "fixtures/pass-ebu.wav",
+      "bytes": 768044,
+      "sha256": "3ae7bd1979d199d71fca9ddc9611b361a9f8d0b5d8f6aab45eb2da167a489a88",
+      "description": "4 s dual-mono 1 kHz calibrated to -23.0 LUFS. PASS for EBU R 128 (-23 LUFS +/-0.5 LU, -1 dBTP).",
+      "formula": "x(t) = A23*sin(2*pi*1000*t) in both channels, A23 calibrated for -23.0 LUFS.",
+      "signal": {
+        "amplitude": 0.0707400211,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "ebu",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -23.001,
+        "truePeakDbtp": -23.007,
+        "samplePeakDbfs": -23.007,
+        "naiveUngatedRmsLufs": -23.698,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -23,
+        "truePeakDbtp": -23,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "pass-atsc",
+      "file": "fixtures/pass-atsc.wav",
+      "bytes": 768044,
+      "sha256": "beddb6a2f75be24ea188845c62c96830f697cfc76ce6bdad1e67e24266d8dad0",
+      "description": "4 s dual-mono 1 kHz calibrated to -24.0 LUFS. PASS for ATSC A/85 (-24 LKFS +/-2 LU, -2 dBTP).",
+      "formula": "x(t) = A24*sin(2*pi*1000*t) in both channels, A24 calibrated for -24.0 LUFS.",
+      "signal": {
+        "amplitude": 0.0630471102,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "atsc",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -24,
+        "truePeakDbtp": -24.006,
+        "samplePeakDbfs": -24.006,
+        "naiveUngatedRmsLufs": -24.698,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -24,
+        "truePeakDbtp": -24,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "pass-24bit",
+      "file": "fixtures/pass-24bit.wav",
+      "bytes": 1152044,
+      "sha256": "ecd83b63f09d59bc621e99074472f9ab11a4676817c9270881804048f597e426",
+      "description": "4 s dual-mono 1 kHz at -23.0 LUFS encoded as 24-bit PCM. PASS for EBU R 128; exercises 24-bit decoding.",
+      "formula": "x(t) = A23*sin(2*pi*1000*t) in both channels, 24-bit PCM.",
+      "signal": {
+        "amplitude": 0.0707400211,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 24,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "ebu",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -23,
+        "truePeakDbtp": -23.007,
+        "samplePeakDbfs": -23.007,
+        "naiveUngatedRmsLufs": -23.698,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -23,
+        "truePeakDbtp": -23,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "pass-44k",
+      "file": "fixtures/pass-44k.wav",
+      "bytes": 705644,
+      "sha256": "c1879feb53d2a63be1f43794ff99d23b2db7ded02611e1ced6bc41c1ad26ea75",
+      "description": "4 s dual-mono 1 kHz at -23.0 LUFS at 44.1 kHz. Exercises sample-rate-specific K-weighting and block sizes.",
+      "formula": "x(t) = A23@44.1k*sin(2*pi*1000*t) in both channels, A23 calibrated at 44.1 kHz for -23.0 LUFS.",
+      "signal": {
+        "amplitude": 0.0707400211,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 44100,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "ebu",
+      "expectedDecision": "PASS",
+      "expectedReasonCodes": [
+        "PASS"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -22.997,
+        "truePeakDbtp": -23.006,
+        "samplePeakDbfs": -23.007,
+        "naiveUngatedRmsLufs": -23.698,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -23,
+        "truePeakDbtp": -23,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "guard-band",
+      "file": "fixtures/guard-band.wav",
+      "bytes": 768044,
+      "sha256": "03d0f842f35faf1c02ac31230ac4c90c4d602d119e20f57e61d896cf3b6b2bef",
+      "description": "4 s dual-mono 1 kHz calibrated to -23.45 LUFS. Inside the EBU +/-0.5 LU window but within the 0.1 LU guard band of the limit: HOLD, not PASS.",
+      "formula": "x(t) = Aguard*sin(2*pi*1000*t) in both channels, Aguard calibrated for -23.45 LUFS (0.45 LU above target).",
+      "signal": {
+        "amplitude": 0.0671684281,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 4,
+      "target": "ebu",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "LOUDNESS_NEAR_LIMIT"
+      ],
+      "measurable": true,
+      "meter": {
+        "integratedLufs": -23.451,
+        "truePeakDbtp": -23.457,
+        "samplePeakDbfs": -23.457,
+        "naiveUngatedRmsLufs": -24.148,
+        "blockCount": 37,
+        "blocksAboveAbsoluteGate": 37,
+        "blocksAboveRelativeGate": 37
+      },
+      "oracle": {
+        "integratedLufs": -23.5,
+        "truePeakDbtp": -23.5,
+        "loudnessRangeLu": 0
+      }
+    },
+    {
+      "id": "short-200ms",
+      "file": "fixtures/short-200ms.wav",
+      "bytes": 38444,
+      "sha256": "bc4999c1c0652f8f50f4eff977c3b0f63325501f42f93a4580ba79790967b9de",
+      "description": "200 ms dual-mono 1 kHz tone: shorter than one 400 ms block. HOLD (PROGRAM_TOO_SHORT).",
+      "formula": "x(t) = 0.05*sin(2*pi*1000*t) for 0.2 s, both channels.",
+      "signal": {
+        "amplitude": 0.05,
+        "frequencyHz": 1000
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 0.2,
+      "target": "podcast",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "PROGRAM_TOO_SHORT"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    },
+    {
+      "id": "silence",
+      "file": "fixtures/silence.wav",
+      "bytes": 192044,
+      "sha256": "ede1f6dd33abfce7bb3a45ba79b0ab5f8baae692709dd32214a41da9af55ab13",
+      "description": "1 s of digital silence (both channels zero): no block above the -70 LUFS absolute gate. HOLD (SILENT_PROGRAMME).",
+      "formula": "x(t) = 0 for 1 s, both channels.",
+      "signal": {
+        "amplitude": 0,
+        "frequencyHz": null
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 1,
+      "target": "podcast",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "SILENT_PROGRAMME"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    },
+    {
+      "id": "unsupported-float32",
+      "file": "fixtures/unsupported-float32.wav",
+      "bytes": 384044,
+      "sha256": "e95a5af23ccc7c2372216dd545d332b327153809e41fd56af852446a65e64b69",
+      "description": "Well-formed 1 s 48 kHz stereo WAV whose fmt tag is 3 (IEEE float): out of scope. HOLD (UNSUPPORTED_FORMAT).",
+      "formula": "Zero-valued IEEE-float32 payload with format tag 3; structurally valid, unsupported by this PCM-only meter.",
+      "signal": {
+        "amplitude": 0,
+        "frequencyHz": null
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 32,
+      "channels": 2,
+      "durationSec": 1,
+      "target": "ebu",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "UNSUPPORTED_FORMAT"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    },
+    {
+      "id": "unsupported-96k",
+      "file": "fixtures/unsupported-96k.wav",
+      "bytes": 384044,
+      "sha256": "1e7cfc06e0c2da9e84575984b312a6a39ecc9ce8ba849db0adeb21944c492e5a",
+      "description": "1 s stereo PCM WAV at 96 kHz: outside the supported 44.1/48 kHz rates. HOLD (UNSUPPORTED_SAMPLE_RATE).",
+      "formula": "Zero-valued 16-bit PCM with fmt sampleRate = 96000.",
+      "signal": {
+        "amplitude": 0,
+        "frequencyHz": null
+      },
+      "sampleRate": 96000,
+      "bitsPerSample": 16,
+      "channels": 2,
+      "durationSec": 1,
+      "target": "ebu",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "UNSUPPORTED_SAMPLE_RATE"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    },
+    {
+      "id": "unsupported-8bit",
+      "file": "fixtures/unsupported-8bit.wav",
+      "bytes": 96044,
+      "sha256": "27cf7aeb2bb42ab8ad862937929dfdc096bcfac7d0b42a49158c2ecd9c54ca13",
+      "description": "1 s stereo 8-bit PCM WAV: outside the supported 16/24-bit depths. HOLD (UNSUPPORTED_BIT_DEPTH).",
+      "formula": "Zero-valued 8-bit PCM with fmt sampleRate = 48000.",
+      "signal": {
+        "amplitude": 0,
+        "frequencyHz": null
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 8,
+      "channels": 2,
+      "durationSec": 1,
+      "target": "ebu",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "UNSUPPORTED_BIT_DEPTH"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    },
+    {
+      "id": "unsupported-6ch",
+      "file": "fixtures/unsupported-6ch.wav",
+      "bytes": 288044,
+      "sha256": "641d7acea654dd72e1b9728ac721d971cf9cc47c66ae7d1281a4144f477179c3",
+      "description": "0.5 s 48 kHz 16-bit six-channel WAV: only mono/stereo are defined here. HOLD (UNSUPPORTED_CHANNEL_COUNT).",
+      "formula": "Zero-valued 16-bit PCM with fmt channels = 6 and matching blockAlign/byteRate.",
+      "signal": {
+        "amplitude": 0,
+        "frequencyHz": null
+      },
+      "sampleRate": 48000,
+      "bitsPerSample": 16,
+      "channels": 6,
+      "durationSec": 0.5,
+      "target": "ebu",
+      "expectedDecision": "HOLD",
+      "expectedReasonCodes": [
+        "UNSUPPORTED_CHANNEL_COUNT"
+      ],
+      "measurable": false,
+      "meter": null,
+      "oracle": null
+    }
+  ],
+  "oracle": {
+    "name": "ffmpeg",
+    "version": "9.0.1",
+    "filter": "ebur128=peak=true",
+    "command": "ffmpeg -hide_banner -nostats -i <fixture> -filter_complex ebur128=peak=true -f null -",
+    "note": "Recorded from ffmpeg during pack preparation. Tests read these committed values; ffmpeg is not needed to run tests."
+  }
+}

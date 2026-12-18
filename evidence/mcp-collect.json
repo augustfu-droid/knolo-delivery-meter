@@ -1,0 +1,215 @@
+{
+  "schema": "delivery-meter-mcp-collect-v1",
+  "collectedAt": "2026-12-18T07:19:58.473Z",
+  "protocolVersion": "2025-11-25",
+  "clientInfo": {
+    "name": "delivery-meter-evidence-client",
+    "version": "1.0.0"
+  },
+  "serverInfo": {
+    "name": "knolo",
+    "version": "0.2.5"
+  },
+  "tools": [
+    "knolo_get",
+    "knolo_search",
+    "knolo_status",
+    "knolo_verify"
+  ],
+  "transport": "stdio (newline-delimited JSON-RPC 2.0)",
+  "mount": {
+    "id": "skills",
+    "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "principal": "box:reader",
+    "agentId": "receiver",
+    "auditDir": "temporary (outside repository)"
+  },
+  "rules": [
+    {
+      "ruleId": "R1",
+      "skill": "delivery-targets",
+      "query": "EBU delivery target tolerance",
+      "targetScope": [
+        "ebu"
+      ],
+      "match": "all",
+      "hitCount": 1,
+      "receiptId": "qr_1f46caf201a241f5a85b7778",
+      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "receiptResultRoot": "sha256-9839795874430a3f8d4c33d758bc30528c7f66309210329beb71003db03f9efb",
+      "topSource": "skills/delivery-targets/SKILL.md",
+      "topLocator": "lines 11-20",
+      "sources": [
+        {
+          "source": "skills/delivery-targets/SKILL.md",
+          "locator": "lines 11-20"
+        }
+      ],
+      "gets": [
+        {
+          "objectId": "sha256-9aaad80f745ee974a9a12d98c9126c74ccbd5b1289c1be27bc9b3a832d06812c",
+          "start": 0,
+          "end": 541,
+          "contentBytes": 541,
+          "contentSha256": "428ffa5e9ec09592690fefd0a9408e77071d567f72405f5ae1937454eb797b69",
+          "source": "skills/delivery-targets/SKILL.md"
+        }
+      ]
+    },
+    {
+      "ruleId": "R2",
+      "skill": "integrated-loudness",
+      "query": "gated integrated loudness relative gate blocks",
+      "targetScope": null,
+      "match": "all",
+      "hitCount": 1,
+      "receiptId": "qr_3d09909ce0c04734bf047e76",
+      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "receiptResultRoot": "sha256-e62f937073c377584ad428e6ce558ef0786d927af92f30a928d2e67c6e5bbac8",
+      "topSource": "skills/integrated-loudness/SKILL.md",
+      "topLocator": "lines 11-18",
+      "sources": [
+        {
+          "source": "skills/integrated-loudness/SKILL.md",
+          "locator": "lines 11-18"
+        }
+      ],
+      "gets": [
+        {
+          "objectId": "sha256-54c273cf9a33f9c649eb8e345af85c609083843eab65bc34c61a1618b10f8d56",
+          "start": 0,
+          "end": 796,
+          "contentBytes": 796,
+          "contentSha256": "523e5929f51e01c6652873e191f303a598520b572c8a6ecf95b8c0ca7bc30143",
+          "source": "skills/integrated-loudness/SKILL.md"
+        }
+      ]
+    },
+    {
+      "ruleId": "R3",
+      "skill": "true-peak",
+      "query": "true peak sample peak oversampling",
+      "targetScope": null,
+      "match": "all",
+      "hitCount": 2,
+      "receiptId": "qr_4a442ec6eba745cdb49d3e82",
+      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "receiptResultRoot": "sha256-1ad3da53c88d3094c30c95ac7e2f21fb8007a72ee8aa4cdb5603cc1d6b2a5797",
+      "topSource": "skills/true-peak/SKILL.md",
+      "topLocator": "lines 7-10",
+      "sources": [
+        {
+          "source": "skills/true-peak/SKILL.md",
+          "locator": "lines 7-10"
+        },
+        {
+          "source": "skills/true-peak/SKILL.md",
+          "locator": "lines 1-6"
+        }
+      ],
+      "gets": [
+        {
+          "objectId": "sha256-ae31255af5066de3bd80236618c6bb2d9c351d58be13a978c683443a1a26f56c",
+          "start": 0,
+          "end": 305,
+          "contentBytes": 305,
+          "contentSha256": "dc924cfd7c5be953e176ef7da427bae21de956d7b0e00f700a7d8587808901d9",
+          "source": "skills/true-peak/SKILL.md"
+        },
+        {
+          "objectId": "sha256-5d7da5cc9ce8fbafbbf3a7707e212290d84035504fb78f162dcbce6103b4aa9c",
+          "start": 0,
+          "end": 212,
+          "contentBytes": 212,
+          "contentSha256": "c3dd8f6b16bd9a8d8ac8e2f8d146ad06281af8e2641cf1f54ddda54ca6354d4c",
+          "source": "skills/true-peak/SKILL.md"
+        }
+      ]
+    },
+    {
+      "ruleId": "R4",
+      "skill": "format-and-channels",
+      "query": "PCM WAV channels sample rate bit depth",
+      "targetScope": null,
+      "match": "all",
+      "hitCount": 1,
+      "receiptId": "qr_bb321bc97ae44e1b95715e9f",
+      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "receiptResultRoot": "sha256-c93804a56b6671559dfdf7aa23d37f3d8086b456d5192017a332d9b3263bcb33",
+      "topSource": "skills/format-and-channels/SKILL.md",
+      "topLocator": "lines 20-31",
+      "sources": [
+        {
+          "source": "skills/format-and-channels/SKILL.md",
+          "locator": "lines 20-31"
+        }
+      ],
+      "gets": [
+        {
+          "objectId": "sha256-cf5c86339f9d85d1567c60db6a164eae746b688d92191c497f2f1880c31a2a66",
+          "start": 0,
+          "end": 474,
+          "contentBytes": 474,
+          "contentSha256": "8b5473483ce6994b854288a193eb02d04d5d8a6e12434814fef2577bac2bfbb4",
+          "source": "skills/format-and-channels/SKILL.md"
+        }
+      ]
+    },
+    {
+      "ruleId": "R5",
+      "skill": "delivery-decision",
+      "query": "PASS REJECT HOLD guard band decision",
+      "targetScope": null,
+      "match": "all",
+      "hitCount": 2,
+      "receiptId": "qr_e7bbd015194448afbf59dbfd",
+      "receiptStateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "receiptResultRoot": "sha256-017c339790c8341c8545f4bb2e8914f6a51cea6034ebefff433fde4be8b577e0",
+      "topSource": "skills/delivery-decision/SKILL.md",
+      "topLocator": "lines 26-35",
+      "sources": [
+        {
+          "source": "skills/delivery-decision/SKILL.md",
+          "locator": "lines 26-35"
+        },
+        {
+          "source": "skills/delivery-decision/SKILL.md",
+          "locator": "lines 1-6"
+        }
+      ],
+      "gets": [
+        {
+          "objectId": "sha256-d0a77a5132b647ec10a6d69c0f001049beca24283dc512a831e167c8d7822916",
+          "start": 0,
+          "end": 546,
+          "contentBytes": 546,
+          "contentSha256": "400f2009698ad422a3e05e1c4e09fcb7b33ca181e6dfc0c95f044755ee56aa7f",
+          "source": "skills/delivery-decision/SKILL.md"
+        },
+        {
+          "objectId": "sha256-f96c9560506aa8971f268f1ddaa08127a97e4c79fe68929fb40f59f276718f79",
+          "start": 0,
+          "end": 231,
+          "contentBytes": 231,
+          "contentSha256": "29859ce3b789d1dc8cb71102951ad53ce6712312d194f024c7a9cec89346ce48",
+          "source": "skills/delivery-decision/SKILL.md"
+        }
+      ]
+    }
+  ],
+  "verify": {
+    "results": [
+      {
+        "imageId": "skills",
+        "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c",
+        "valid": true
+      }
+    ]
+  },
+  "auditReceiptCount": 5,
+  "redaction": "receipt export --redact: caller and recordDigest omitted; synthetic query text kept.",
+  "note": "Real published @knolo/mcp 0.2.5 process over stdio; no network access; one distinct query per rule card."
+}

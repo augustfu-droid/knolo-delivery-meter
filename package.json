@@ -1,0 +1,30 @@
+{
+  "name": "knolo-delivery-meter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Delivery Meter \u2014 local EBU R128 / ITU-R BS.1770 loudness and true-peak preflight with a retrievable Knolo rule pack",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs --twice",
+    "evidence": "node scripts/collect.mjs",
+    "receipts": "node scripts/receipts.mjs",
+    "host-check": "node scripts/host-check.mjs",
+    "verify": "node scripts/verify.mjs",
+    "oracle": "node scripts/oracle.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs && node scripts/oracle.mjs --write",
+    "demo": "node scripts/demo.mjs",
+    "make-fixtures": "node scripts/make-fixtures.mjs",
+    "docs": "node scripts/make-docs.mjs"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.3",
+    "@knolo/cli": "6.2.12",
+    "@knolo/core": "6.2.6",
+    "@knolo/mcp": "0.2.5"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "delivery-meter-skills-index-v1",
+  "ruleIds": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "skills": [
+    {
+      "ruleId": "R1",
+      "skill": "delivery-targets",
+      "title": "Pick the delivery target first",
+      "path": "skills/delivery-targets/SKILL.md",
+      "bytes": 1530,
+      "sha256": "2a56376d851749027dfa9bf72f4b6f343eb248b87f191d0cadc259020f11aed6"
+    },
+    {
+      "ruleId": "R2",
+      "skill": "integrated-loudness",
+      "title": "Integrated loudness is gated, not RMS",
+      "path": "skills/integrated-loudness/SKILL.md",
+      "bytes": 1685,
+      "sha256": "df152844457601a8721e43d27938af9237ef5c72140fb73c9863ce7fc997c449"
+    },
+    {
+      "ruleId": "R3",
+      "skill": "true-peak",
+      "title": "True peak is not sample peak",
+      "path": "skills/true-peak/SKILL.md",
+      "bytes": 1458,
+      "sha256": "0bd157551c8c8c5734e42164fe714273228903f4dd706b1b8587834f0c10c858"
+    },
+    {
+      "ruleId": "R4",
+      "skill": "format-and-channels",
+      "title": "Format and channel preconditions",
+      "path": "skills/format-and-channels/SKILL.md",
+      "bytes": 1600,
+      "sha256": "bee107ed3165ded70bb14df6369b075ab32a49bc06761cecb87ca7164039d64a"
+    },
+    {
+      "ruleId": "R5",
+      "skill": "delivery-decision",
+      "title": "Decision order and guard band",
+      "path": "skills/delivery-decision/SKILL.md",
+      "bytes": 1568,
+      "sha256": "9e27ec9d9dc3775f4ae24d24aa6cf3167cc282d98bdcc7e30255d60847c2b5cc"
+    }
+  ]
+}

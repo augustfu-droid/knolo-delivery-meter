@@ -1,0 +1,956 @@
+{
+  "schema": "delivery-meter-checked-v1",
+  "generatedAt": "2026-12-18T07:24:53.662Z",
+  "ok": true,
+  "failures": [],
+  "node": "v22.23.2",
+  "packages": {
+    "@knolo/cli": "6.2.12",
+    "@knolo/box": "0.1.3",
+    "@knolo/mcp": "0.2.5",
+    "@knolo/core": "6.2.6"
+  },
+  "pinnedPackages": {
+    "@knolo/cli": "6.2.12",
+    "@knolo/box": "0.1.3",
+    "@knolo/mcp": "0.2.5",
+    "@knolo/core": "6.2.6"
+  },
+  "pin": {
+    "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "sourceDigest": "8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19",
+    "bytes": 28039,
+    "chunks": 24,
+    "skillsImageSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d"
+  },
+  "checks": {
+    "build": {
+      "ok": true,
+      "command": "node scripts/build.mjs --twice",
+      "exitCode": 0,
+      "output": {
+        "ok": true,
+        "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "sourceDigest": "8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19",
+        "bytes": 28039,
+        "chunks": 24,
+        "license": "Apache-2.0",
+        "boxVerify": {
+          "ok": true,
+          "strict": true
+        },
+        "knoloVerify": {
+          "verified": true
+        },
+        "comparedWithCommitted": {
+          "hadCommitted": true,
+          "matches": true,
+          "committedBuiltAt": "2026-12-18T07:19:30.688Z"
+        },
+        "repeatedBuild": {
+          "isolatedHomes": 2,
+          "imageBytesIdentical": true,
+          "exportReportsIdentical": true,
+          "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "builtAtA": "2026-12-18T07:24:44.424Z",
+          "builtAtB": "2026-12-18T07:24:45.001Z"
+        },
+        "evidenceWritten": true
+      },
+      "stderr": ""
+    },
+    "receipts": {
+      "ok": true,
+      "command": "node scripts/receipts.mjs",
+      "exitCode": 0,
+      "summary": {
+        "verifyCount": 5,
+        "citeCount": 5,
+        "negativeCount": 6,
+        "negativeFailures": 0,
+        "allPassed": true
+      },
+      "verifyCount": 5,
+      "citeCount": 5,
+      "negatives": [
+        {
+          "name": "tampered-query-text",
+          "exitCode": 1,
+          "passed": true
+        },
+        {
+          "name": "tampered-query-result",
+          "exitCode": 1,
+          "passed": true
+        },
+        {
+          "name": "tampered-hit-count",
+          "exitCode": 1,
+          "passed": true
+        },
+        {
+          "name": "tampered-policy",
+          "exitCode": 1,
+          "passed": true
+        },
+        {
+          "name": "tampered-principal",
+          "exitCode": 1,
+          "passed": true
+        },
+        {
+          "name": "changed-pack-byte",
+          "exitCode": 1,
+          "passed": true
+        }
+      ],
+      "stderr": ""
+    },
+    "hostCheck": {
+      "ok": true,
+      "command": "node scripts/host-check.mjs",
+      "exitCode": 0,
+      "summary": {
+        "cases": 8,
+        "passed": 8,
+        "failed": 0,
+        "allPassed": true
+      },
+      "cases": [
+        {
+          "id": "accept-valid-ebu-pass",
+          "expected": {
+            "accepted": true,
+            "code": "ACCEPT"
+          },
+          "actual": {
+            "accepted": true,
+            "code": "ACCEPT",
+            "detail": "host accepted PASS for pass-ebu against ebu with 5/5 verified rule receipts"
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-wrong-target",
+          "expected": {
+            "accepted": false,
+            "code": "TARGET_MISMATCH"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "TARGET_MISMATCH",
+            "detail": "R1: receipt query \"EBU delivery target tolerance\" was collected for ebu, not atsc. A valid receipt for one target cannot authorize another."
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-wrong-rule",
+          "expected": {
+            "accepted": false,
+            "code": "RULE_MISMATCH"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "RULE_MISMATCH",
+            "detail": "R2: cited bundle was collected with query \"true peak sample peak oversampling\", expected \"gated integrated loudness relative gate blocks\" for integrated-loudness"
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-gating-receipt-alone",
+          "expected": {
+            "accepted": false,
+            "code": "EVIDENCE_INCOMPLETE"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "EVIDENCE_INCOMPLETE",
+            "detail": "missing required rule receipts: R1, R3, R4, R5. A receipt for one rule cannot authorize a pass."
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-missing-target",
+          "expected": {
+            "accepted": false,
+            "code": "TARGET_REQUIRED"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "TARGET_REQUIRED",
+            "detail": "request has no delivery target; the host will not assume one"
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-decision-from-other-fixture",
+          "expected": {
+            "accepted": false,
+            "code": "DECISION_MISMATCH"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "DECISION_MISMATCH",
+            "detail": "submitted decision does not match remeasuring tp-burst for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":-23.001,\"truePeakDbtp\":-23.007,\"samplePeakDbfs\":-23.007}, measured {\"decision\":\"REJECT\",\"reasonCodes\":[\"LOUDNESS_TOO_HIGH\",\"TRUE_PEAK_OVER_CEILING\"],\"targetId\":\"ebu\",\"integratedLufs\":-15.703,\"truePeakDbtp\":-0.817,\"samplePeakDbfs\":-3.926}"
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-silent-file-as-pass",
+          "expected": {
+            "accepted": false,
+            "code": "DECISION_MISMATCH"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "DECISION_MISMATCH",
+            "detail": "submitted decision does not match remeasuring silence for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}, measured {\"decision\":\"HOLD\",\"reasonCodes\":[\"SILENT_PROGRAMME\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}"
+          },
+          "passed": true
+        },
+        {
+          "id": "refuse-tampered-bundle",
+          "expected": {
+            "accepted": false,
+            "code": "BUNDLE_INVALID"
+          },
+          "actual": {
+            "accepted": false,
+            "code": "BUNDLE_INVALID",
+            "detail": "R1: knolo receipt verify rejected <temp copy>/tampered-targets.receipt.json: knolo: Receipt bundle query text does not match its plan."
+          },
+          "passed": true
+        }
+      ],
+      "stderr": ""
+    },
+    "oracle": {
+      "ok": true,
+      "command": "node scripts/oracle.mjs",
+      "status": "ran",
+      "exitCode": 0,
+      "summary": "guard-band       -23.45   -23.50  +0.05    -23.46   -23.50  +0.04   yes\n\nAll 9 measurable fixtures agree: |dI| <= 0.25 LU, |dTP| <= 0.5 dB.",
+      "stderr": ""
+    },
+    "tests": {
+      "ok": true,
+      "command": "node --test --test-reporter=tap test/decision.test.mjs test/evidence.test.mjs test/loudness.test.mjs test/oracle.test.mjs test/true-peak.test.mjs test/wav.test.mjs",
+      "exitCode": 0,
+      "summary": {
+        "tests": 56,
+        "pass": 56,
+        "fail": 0
+      },
+      "files": [
+        "test/decision.test.mjs",
+        "test/evidence.test.mjs",
+        "test/loudness.test.mjs",
+        "test/oracle.test.mjs",
+        "test/true-peak.test.mjs",
+        "test/wav.test.mjs"
+      ],
+      "stderr": "(node:48791) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    }
+  },
+  "build": {
+    "schema": "delivery-meter-build-v1",
+    "command": "node scripts/build.mjs",
+    "node": "v22.23.2",
+    "packages": {
+      "@knolo/cli": "6.2.12",
+      "@knolo/box": "0.1.3",
+      "@knolo/mcp": "0.2.5",
+      "@knolo/core": "6.2.6"
+    },
+    "pinnedPackages": {
+      "@knolo/cli": "6.2.12",
+      "@knolo/box": "0.1.3",
+      "@knolo/mcp": "0.2.5",
+      "@knolo/core": "6.2.6"
+    },
+    "isolation": "Fresh temp HOME per build; real ~/.knolo and ~/.grok are never touched.",
+    "pin": {
+      "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "sourceDigest": "8950c86d58eeb5282afca81a59323e98655bcdd4999a11fa35006c2728734d19",
+      "bytes": 28039,
+      "chunks": 24
+    },
+    "boxVerify": {
+      "ok": true,
+      "strict": true,
+      "scopes": [
+        {
+          "id": "skills",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "builtAt": "2026-12-18T07:24:44.424Z",
+          "pinMatches": true,
+          "stale": false
+        }
+      ]
+    },
+    "knoloVerify": {
+      "verified": true,
+      "format": "v5-knowledge-image",
+      "version": 5,
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c"
+    },
+    "exportReport": {
+      "ok": true,
+      "license": "Apache-2.0",
+      "overrides": [],
+      "confirmations": [],
+      "images": [
+        {
+          "scope": "skills",
+          "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "bytes": 28039,
+          "chunks": 24,
+          "path": "evidence/skills.v5"
+        }
+      ],
+      "findings": []
+    },
+    "repeatedBuild": {
+      "isolatedHomes": 2,
+      "imageBytesIdentical": true,
+      "exportReportsIdentical": true,
+      "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+      "builtAtA": "2026-12-18T07:24:44.424Z",
+      "builtAtB": "2026-12-18T07:24:45.001Z"
+    },
+    "comparedWithCommitted": {
+      "hadCommitted": true,
+      "matches": true,
+      "committedBuiltAt": "2026-12-18T07:19:30.688Z"
+    },
+    "note": "builtAt is metadata and is not part of the deterministic pin. On a matching rebuild the original committed pins.json (and its builtAt) is kept so evidence/ stays byte-stable."
+  },
+  "knoloVerify": {
+    "verified": true,
+    "format": "v5-knowledge-image",
+    "version": 5,
+    "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+    "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c"
+  },
+  "boxVerify": {
+    "ok": true,
+    "strict": true,
+    "scopes": [
+      {
+        "id": "skills",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "builtAt": "2026-12-18T07:24:44.424Z",
+        "pinMatches": true,
+        "stale": false
+      }
+    ]
+  },
+  "exportReport": {
+    "ok": true,
+    "license": "Apache-2.0",
+    "overrides": [],
+    "confirmations": [],
+    "images": [
+      {
+        "scope": "skills",
+        "sha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+        "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+        "bytes": 28039,
+        "chunks": 24,
+        "path": "evidence/skills.v5"
+      }
+    ],
+    "findings": []
+  },
+  "mcp": {
+    "protocolVersion": "2025-11-25",
+    "serverInfo": {
+      "name": "knolo",
+      "version": "0.2.5"
+    },
+    "tools": [
+      "knolo_get",
+      "knolo_search",
+      "knolo_status",
+      "knolo_verify"
+    ],
+    "transport": "stdio (newline-delimited JSON-RPC 2.0)",
+    "rules": [
+      {
+        "ruleId": "R1",
+        "skill": "delivery-targets",
+        "query": "EBU delivery target tolerance",
+        "match": "all",
+        "hitCount": 1,
+        "receiptId": "qr_1f46caf201a241f5a85b7778",
+        "topSource": "skills/delivery-targets/SKILL.md",
+        "gets": 1
+      },
+      {
+        "ruleId": "R2",
+        "skill": "integrated-loudness",
+        "query": "gated integrated loudness relative gate blocks",
+        "match": "all",
+        "hitCount": 1,
+        "receiptId": "qr_3d09909ce0c04734bf047e76",
+        "topSource": "skills/integrated-loudness/SKILL.md",
+        "gets": 1
+      },
+      {
+        "ruleId": "R3",
+        "skill": "true-peak",
+        "query": "true peak sample peak oversampling",
+        "match": "all",
+        "hitCount": 2,
+        "receiptId": "qr_4a442ec6eba745cdb49d3e82",
+        "topSource": "skills/true-peak/SKILL.md",
+        "gets": 2
+      },
+      {
+        "ruleId": "R4",
+        "skill": "format-and-channels",
+        "query": "PCM WAV channels sample rate bit depth",
+        "match": "all",
+        "hitCount": 1,
+        "receiptId": "qr_bb321bc97ae44e1b95715e9f",
+        "topSource": "skills/format-and-channels/SKILL.md",
+        "gets": 1
+      },
+      {
+        "ruleId": "R5",
+        "skill": "delivery-decision",
+        "query": "PASS REJECT HOLD guard band decision",
+        "match": "all",
+        "hitCount": 2,
+        "receiptId": "qr_e7bbd015194448afbf59dbfd",
+        "topSource": "skills/delivery-decision/SKILL.md",
+        "gets": 2
+      }
+    ],
+    "verify": {
+      "results": [
+        {
+          "imageId": "skills",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "commitDigest": "sha256-0d3d142f6ce45cd0b782d38417d04f6be67388f4305adf30e88c88229a86791c",
+          "valid": true
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "commands": {
+      "verify": "node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/receipts/<rule>.receipt.json --pack evidence/skills.v5",
+      "cite": "node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/receipts/<rule>.receipt.json --pack evidence/skills.v5"
+    },
+    "verify": [
+      {
+        "ruleId": "R1",
+        "skill": "delivery-targets",
+        "file": "evidence/receipts/delivery-targets.receipt.json",
+        "exitCode": 0,
+        "output": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_1f46caf201a241f5a85b7778",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        }
+      },
+      {
+        "ruleId": "R2",
+        "skill": "integrated-loudness",
+        "file": "evidence/receipts/integrated-loudness.receipt.json",
+        "exitCode": 0,
+        "output": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_3d09909ce0c04734bf047e76",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        }
+      },
+      {
+        "ruleId": "R3",
+        "skill": "true-peak",
+        "file": "evidence/receipts/true-peak.receipt.json",
+        "exitCode": 0,
+        "output": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_4a442ec6eba745cdb49d3e82",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        }
+      },
+      {
+        "ruleId": "R4",
+        "skill": "format-and-channels",
+        "file": "evidence/receipts/format-and-channels.receipt.json",
+        "exitCode": 0,
+        "output": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_bb321bc97ae44e1b95715e9f",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        }
+      },
+      {
+        "ruleId": "R5",
+        "skill": "delivery-decision",
+        "file": "evidence/receipts/delivery-decision.receipt.json",
+        "exitCode": 0,
+        "output": {
+          "ok": true,
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "receiptId": "qr_e7bbd015194448afbf59dbfd",
+          "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+          "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79",
+          "principal": "box:reader",
+          "redactedCaller": true,
+          "integrity": "record-and-replay",
+          "decision": "allow"
+        }
+      }
+    ],
+    "cite": [
+      {
+        "ruleId": "R1",
+        "skill": "delivery-targets",
+        "file": "evidence/receipts/delivery-targets.receipt.json",
+        "fileSha256": "b73f81e6bcfb11a519ab9ec90812fbbfd86f401481fe710c8aea542237a52f76",
+        "exitCode": 0,
+        "output": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-b73f81e6bcfb11a519ab9ec90812fbbfd86f401481fe710c8aea542237a52f76",
+          "pack": {
+            "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+            "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+          }
+        }
+      },
+      {
+        "ruleId": "R2",
+        "skill": "integrated-loudness",
+        "file": "evidence/receipts/integrated-loudness.receipt.json",
+        "fileSha256": "ce9d5d0dff8c3dfcb873323f79475949419b169fec3611122f32b2a7e44f3aea",
+        "exitCode": 0,
+        "output": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-ce9d5d0dff8c3dfcb873323f79475949419b169fec3611122f32b2a7e44f3aea",
+          "pack": {
+            "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+            "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+          }
+        }
+      },
+      {
+        "ruleId": "R3",
+        "skill": "true-peak",
+        "file": "evidence/receipts/true-peak.receipt.json",
+        "fileSha256": "2f61a78b6d5a47a9ab00b0e37427e2f966ed653d3e27953dd3bdac49df597cf6",
+        "exitCode": 0,
+        "output": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-2f61a78b6d5a47a9ab00b0e37427e2f966ed653d3e27953dd3bdac49df597cf6",
+          "pack": {
+            "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+            "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+          }
+        }
+      },
+      {
+        "ruleId": "R4",
+        "skill": "format-and-channels",
+        "file": "evidence/receipts/format-and-channels.receipt.json",
+        "fileSha256": "17ea903a7b38f0edde47f7f022d6b6a93e3ca29b300adcd46c9721c7b73e5c32",
+        "exitCode": 0,
+        "output": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-17ea903a7b38f0edde47f7f022d6b6a93e3ca29b300adcd46c9721c7b73e5c32",
+          "pack": {
+            "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+            "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+          }
+        }
+      },
+      {
+        "ruleId": "R5",
+        "skill": "delivery-decision",
+        "file": "evidence/receipts/delivery-decision.receipt.json",
+        "fileSha256": "6d3b0b76bc45e352404a7c1bc03305f504f2d26d97a31cb1cc6830f81e594bc4",
+        "exitCode": 0,
+        "output": {
+          "version": "knolo-verified-answer-v1",
+          "bundleSha256": "sha256-6d3b0b76bc45e352404a7c1bc03305f504f2d26d97a31cb1cc6830f81e594bc4",
+          "pack": {
+            "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+            "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+          }
+        }
+      }
+    ],
+    "negatives": [
+      {
+        "name": "tampered-query-text",
+        "description": "Change the human-readable query to an unrelated question; the plan no longer matches.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle query text does not match its plan.",
+        "stdout": ""
+      },
+      {
+        "name": "tampered-query-result",
+        "description": "Change the first hit objectId inside the replayed queryResult.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle query result mismatch: V5 query result root mismatch.",
+        "stdout": ""
+      },
+      {
+        "name": "tampered-hit-count",
+        "description": "Increment hitCount so it no longer agrees with the allowed hits.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle hit count mismatch.",
+        "stdout": ""
+      },
+      {
+        "name": "tampered-policy",
+        "description": "Change the policy to default allow; the policy root no longer matches the image.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle policy root mismatch.",
+        "stdout": ""
+      },
+      {
+        "name": "tampered-principal",
+        "description": "Change the bundle principal; the authorization no longer matches.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle authorization mismatch.",
+        "stdout": ""
+      },
+      {
+        "name": "changed-pack-byte",
+        "description": "Flip one byte of a copy of the image; verify must reject the pack digest.",
+        "expected": "verify exits non-zero",
+        "exitCode": 1,
+        "passed": true,
+        "stderr": "knolo: Receipt bundle pack byte digest mismatch.",
+        "stdout": ""
+      }
+    ],
+    "summary": {
+      "verifyCount": 5,
+      "citeCount": 5,
+      "negativeCount": 6,
+      "negativeFailures": 0,
+      "allPassed": true
+    }
+  },
+  "hostCheck": {
+    "policy": {
+      "requiredRules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "targetScopedRules": [
+        {
+          "ruleId": "R1",
+          "query": "EBU delivery target tolerance",
+          "targetScope": [
+            "ebu"
+          ]
+        }
+      ],
+      "note": "Host policy: a decision must match the meter for the requested fixture+target, cite all five rule cards with verified bundles, and use a target-scoped delivery-targets receipt collected for that target. Receipts authenticate retrieval; they do not make a measurement true."
+    },
+    "summary": {
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "allPassed": true
+    },
+    "cases": [
+      {
+        "id": "accept-valid-ebu-pass",
+        "description": "A complete, pin-matching five-rule receipt set plus the correct meter verdict for pass-ebu/ebu is accepted.",
+        "expected": {
+          "accepted": true,
+          "code": "ACCEPT"
+        },
+        "actual": {
+          "accepted": true,
+          "code": "ACCEPT",
+          "detail": "host accepted PASS for pass-ebu against ebu with 5/5 verified rule receipts"
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-wrong-target",
+        "description": "The same valid receipt set was collected for an EBU target request and is refused for an ATSC request.",
+        "expected": {
+          "accepted": false,
+          "code": "TARGET_MISMATCH"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "TARGET_MISMATCH",
+          "detail": "R1: receipt query \"EBU delivery target tolerance\" was collected for ebu, not atsc. A valid receipt for one target cannot authorize another."
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-wrong-rule",
+        "description": "A valid true-peak receipt is cited where the integrated-loudness rule is required.",
+        "expected": {
+          "accepted": false,
+          "code": "RULE_MISMATCH"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "RULE_MISMATCH",
+          "detail": "R2: cited bundle was collected with query \"true peak sample peak oversampling\", expected \"gated integrated loudness relative gate blocks\" for integrated-loudness"
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-gating-receipt-alone",
+        "description": "A valid receipt for the gating rule alone cannot authorize a pass: four required rule receipts are missing.",
+        "expected": {
+          "accepted": false,
+          "code": "EVIDENCE_INCOMPLETE"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "EVIDENCE_INCOMPLETE",
+          "detail": "missing required rule receipts: R1, R3, R4, R5. A receipt for one rule cannot authorize a pass."
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-missing-target",
+        "description": "No target was supplied; the host refuses rather than picking a default profile.",
+        "expected": {
+          "accepted": false,
+          "code": "TARGET_REQUIRED"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "TARGET_REQUIRED",
+          "detail": "request has no delivery target; the host will not assume one"
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-decision-from-other-fixture",
+        "description": "A valid five-rule bundle set presented with the PASS verdict measured for pass-ebu, but the request names tp-burst; the host re-measures and refuses.",
+        "expected": {
+          "accepted": false,
+          "code": "DECISION_MISMATCH"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "DECISION_MISMATCH",
+          "detail": "submitted decision does not match remeasuring tp-burst for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":-23.001,\"truePeakDbtp\":-23.007,\"samplePeakDbfs\":-23.007}, measured {\"decision\":\"REJECT\",\"reasonCodes\":[\"LOUDNESS_TOO_HIGH\",\"TRUE_PEAK_OVER_CEILING\"],\"targetId\":\"ebu\",\"integratedLufs\":-15.703,\"truePeakDbtp\":-0.817,\"samplePeakDbfs\":-3.926}"
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-silent-file-as-pass",
+        "description": "A silent 1 s file claimed as PASS is refused because remeasuring yields HOLD/SILENT_PROGRAMME.",
+        "expected": {
+          "accepted": false,
+          "code": "DECISION_MISMATCH"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "DECISION_MISMATCH",
+          "detail": "submitted decision does not match remeasuring silence for ebu: claimed {\"decision\":\"PASS\",\"reasonCodes\":[\"PASS\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}, measured {\"decision\":\"HOLD\",\"reasonCodes\":[\"SILENT_PROGRAMME\"],\"targetId\":\"ebu\",\"integratedLufs\":null,\"truePeakDbtp\":null,\"samplePeakDbfs\":null}"
+        },
+        "passed": true
+      },
+      {
+        "id": "refuse-tampered-bundle",
+        "description": "A query-tampered copy of the delivery-targets bundle is refused by receipt verification inside the host gate.",
+        "expected": {
+          "accepted": false,
+          "code": "BUNDLE_INVALID"
+        },
+        "actual": {
+          "accepted": false,
+          "code": "BUNDLE_INVALID",
+          "detail": "R1: knolo receipt verify rejected <temp copy>/tampered-targets.receipt.json: knolo: Receipt bundle query text does not match its plan."
+        },
+        "passed": true
+      }
+    ]
+  },
+  "queryMap": {
+    "rules": [
+      {
+        "ruleId": "R1",
+        "skill": "delivery-targets",
+        "query": "EBU delivery target tolerance",
+        "targetScope": [
+          "ebu"
+        ],
+        "receiptFile": "evidence/receipts/delivery-targets.receipt.json",
+        "receiptId": "qr_1f46caf201a241f5a85b7778"
+      },
+      {
+        "ruleId": "R2",
+        "skill": "integrated-loudness",
+        "query": "gated integrated loudness relative gate blocks",
+        "targetScope": null,
+        "receiptFile": "evidence/receipts/integrated-loudness.receipt.json",
+        "receiptId": "qr_3d09909ce0c04734bf047e76"
+      },
+      {
+        "ruleId": "R3",
+        "skill": "true-peak",
+        "query": "true peak sample peak oversampling",
+        "targetScope": null,
+        "receiptFile": "evidence/receipts/true-peak.receipt.json",
+        "receiptId": "qr_4a442ec6eba745cdb49d3e82"
+      },
+      {
+        "ruleId": "R4",
+        "skill": "format-and-channels",
+        "query": "PCM WAV channels sample rate bit depth",
+        "targetScope": null,
+        "receiptFile": "evidence/receipts/format-and-channels.receipt.json",
+        "receiptId": "qr_bb321bc97ae44e1b95715e9f"
+      },
+      {
+        "ruleId": "R5",
+        "skill": "delivery-decision",
+        "query": "PASS REJECT HOLD guard band decision",
+        "targetScope": null,
+        "receiptFile": "evidence/receipts/delivery-decision.receipt.json",
+        "receiptId": "qr_e7bbd015194448afbf59dbfd"
+      }
+    ],
+    "pin": {
+      "byteSha256": "492eea2c94bad2f645a4ee59dd6cdd512ace7054afe7949f4073fd6fa044b34d",
+      "stateRoot": "sha256-80e003d165e67db27730436cbbb5f64745b57aed4303b26ecdc82930aafe6c79"
+    }
+  },
+  "skillsIndex": {
+    "schema": "delivery-meter-skills-index-v1",
+    "ruleIds": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "skills": [
+      {
+        "ruleId": "R1",
+        "skill": "delivery-targets",
+        "title": "Pick the delivery target first",
+        "path": "skills/delivery-targets/SKILL.md",
+        "bytes": 1530,
+        "sha256": "2a56376d851749027dfa9bf72f4b6f343eb248b87f191d0cadc259020f11aed6"
+      },
+      {
+        "ruleId": "R2",
+        "skill": "integrated-loudness",
+        "title": "Integrated loudness is gated, not RMS",
+        "path": "skills/integrated-loudness/SKILL.md",
+        "bytes": 1685,
+        "sha256": "df152844457601a8721e43d27938af9237ef5c72140fb73c9863ce7fc997c449"
+      },
+      {
+        "ruleId": "R3",
+        "skill": "true-peak",
+        "title": "True peak is not sample peak",
+        "path": "skills/true-peak/SKILL.md",
+        "bytes": 1458,
+        "sha256": "0bd157551c8c8c5734e42164fe714273228903f4dd706b1b8587834f0c10c858"
+      },
+      {
+        "ruleId": "R4",
+        "skill": "format-and-channels",
+        "title": "Format and channel preconditions",
+        "path": "skills/format-and-channels/SKILL.md",
+        "bytes": 1600,
+        "sha256": "bee107ed3165ded70bb14df6369b075ab32a49bc06761cecb87ca7164039d64a"
+      },
+      {
+        "ruleId": "R5",
+        "skill": "delivery-decision",
+        "title": "Decision order and guard band",
+        "path": "skills/delivery-decision/SKILL.md",
+        "bytes": 1568,
+        "sha256": "9e27ec9d9dc3775f4ae24d24aa6cf3167cc282d98bdcc7e30255d60847c2b5cc"
+      }
+    ]
+  },
+  "receiptsOnDisk": [
+    "delivery-decision.receipt.json",
+    "delivery-targets.receipt.json",
+    "format-and-channels.receipt.json",
+    "integrated-loudness.receipt.json",
+    "true-peak.receipt.json"
+  ],
+  "commands": {
+    "reproduce": "npm ci --ignore-scripts --no-audit --no-fund && npm test && npm run build && npm run verify",
+    "build": "npm run build            # node scripts/build.mjs (add -- --twice to rebuild twice)",
+    "evidence": "npm run evidence         # node scripts/collect.mjs (real MCP, fresh receipts)",
+    "receipts": "npm run receipts         # node scripts/receipts.mjs",
+    "hostCheck": "npm run host-check       # node scripts/host-check.mjs",
+    "oracle": "npm run oracle           # optional ffmpeg ebur128 cross-check",
+    "demo": "npm run demo -- --fixture tp-burst --target podcast"
+  },
+  "limitations": [
+    "No LRA, max-momentary or short-form measurement; gated integrated loudness and 4x true peak only.",
+    "PCM WAV only: mono/stereo, 44.1 or 48 kHz, 16 or 24-bit. No compressed codecs, float WAV, multichannel or resampling.",
+    "True peak is a 4x windowed-sinc estimate, not a vendor acceptance meter; readings can differ by fractions of a dB from other oversamplers.",
+    "The 0.1 LU / 0.1 dB guard band is local policy of this pack, not part of BS.1770 or EBU R 128.",
+    "The `podcast` target is a common -16 LUFS convention, not a formal standard; a real delivery contract overrides it.",
+    "A receipt authenticates a retrieval record and pins; it does not prove a measurement is correct or that a file is deliverable.",
+    "Host gates in scripts/host-check.mjs are an example policy, not a security boundary.",
+    "Not a certification or legal compliance statement."
+  ]
+}
